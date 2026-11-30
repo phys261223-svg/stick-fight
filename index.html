@@ -2999,7 +2999,7 @@ window.OD_FIREBASE_CONFIG = {
           PIRATE: ['#fbbf24', '⚓'], REAPER: ['#a78bfa', '☠'], WEREWOLF: ['#f97316', '狼'],
           SONG_MASTER: ['#f0abfc', '♫'], TAEKWONDO: ['#67e8f9', '踢'], POSEIDON: ['#22d3ee', '♆'],
           GAMBLER: ['#facc15', '♠'], HUNTER: ['#a3e635', '✧'], BEGGAR: ['#86efac', '₩'],
-          AI_ROBOT: ['#22d3ee', 'AI'], GOJO: ['#60a5fa', '無'], PASTOR: ['#fde68a', '✝'], MONK: ['#fbbf24', '卍'], SANTA: ['#fb7185', '❄'], NECROMANCER: ['#a855f7', '☠']
+          AI_ROBOT: ['#22d3ee', 'AI'], GOJO: ['#60a5fa', '無'], PASTOR: ['#fde68a', '✝'], MONK: ['#fbbf24', '卍'], SANTA: ['#fb7185', '❄'], NECROMANCER: ['#a855f7', '☠'], PAINTER: ['#fb7185', '🎨']
         };
         const [c, glyph] = palette[f.jobId] || (f.jobId === 'DRAGON_KNIGHT' ? ['#fb6b32', '竜'] : [f.accentColor || '#fbbf24', '✦']);
         const ult = type === 'ULTIMATE';
@@ -14147,6 +14147,10 @@ window.OD_FIREBASE_CONFIG = {
     dc: null,                 // fast unordered channel: input + snapshots
     reliableDc: null,         // reliable ordered channel: room/game events
     pendingFastPacket: null,
+    _iceCandidateQueue: [],
+    _disconnectGraceTimer: null,
+    _relayRetryTimer: null,
+    _connectionGeneration: 0,
     _onlineReady: false,
     transport: 'NONE',   // 'P2P' | 'RELAY'
     pingMs: 0,
@@ -14694,6 +14698,8 @@ window.OD_FIREBASE_CONFIG = {
     async leaveRoom(silent = false) {
       if (this._leaving) return;
       this._leaving = true;
+      if (this._disconnectGraceTimer) { clearTimeout(this._disconnectGraceTimer); this._disconnectGraceTimer = null; }
+      if (this._relayRetryTimer) { clearTimeout(this._relayRetryTimer); this._relayRetryTimer = null; }
       // 즉시 inactive 처리해 연결 종료 이벤트가 중복으로 퇴장 처리를 시작하지 않게 한다.
       const leavingRole = this.role;
       const leavingRoomRef = this.roomRef;
@@ -14715,6 +14721,8 @@ window.OD_FIREBASE_CONFIG = {
       }
       this.pendingFastPacket = null;
       this._onlineReady = false;
+      this._iceCandidateQueue = [];
+      this._connectionGeneration++;
       if (this.pc) {
         try { this.pc.close(); } catch (e) {}
         this.pc = null;
@@ -14797,44 +14805,65 @@ window.OD_FIREBASE_CONFIG = {
     setupPeerConnection() {
       const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
       this.pc = pc;
-
+      this._iceCandidateQueue = [];
+      const generation = ++this._connectionGeneration;
       const candPath = this.role === 'HOST' ? 'signal/hostCandidates' : 'signal/guestCandidates';
       pc.onicecandidate = (e) => {
-        if (e.candidate && this.roomRef) {
-          this.roomRef.child(candPath).push(e.candidate.toJSON());
+        if (e.candidate && this.roomRef && this.pc === pc && !this._leaving) {
+          this.roomRef.child(candPath).push(e.candidate.toJSON()).catch(() => {});
         }
       };
-
+      const activateRelay = (reason) => {
+        if (!this.active || this._leaving || this.pc !== pc || generation !== this._connectionGeneration) return;
+        if (this.transport === 'P2P') {
+          this.transport = 'RELAY';
+          this.setStatus('연결이 불안정해 안전한 중계 연결로 전환 중…', '#fbbf24');
+          this.startFirebaseRelayFallback();
+        }
+        if (!this._onlineReady) { this._onlineReady = true; this.enterOnlineCharSelect(); }
+      };
       pc.onconnectionstatechange = () => {
         if (this.pc !== pc || this._leaving) return;
-        if (['disconnected', 'failed', 'closed'].includes(pc.connectionState)) {
-          if (this.active && this.transport === 'P2P') {
-            this.transport = 'RELAY';
-            this.startFirebaseRelayFallback();
-          }
+        if (pc.connectionState === 'connected') {
+          if (this._disconnectGraceTimer) { clearTimeout(this._disconnectGraceTimer); this._disconnectGraceTimer = null; }
+          if (this.transport !== 'RELAY' && this.transport !== 'SIGNALING') this.transport = 'P2P';
+        } else if (pc.connectionState === 'disconnected') {
+          // WebRTC often reports a short transient disconnect during ICE renegotiation;
+          // don't kick the guest out or downgrade transport immediately.
+          if (this._disconnectGraceTimer) clearTimeout(this._disconnectGraceTimer);
+          this._disconnectGraceTimer = setTimeout(() => {
+            if (this.pc === pc && pc.connectionState === 'disconnected') activateRelay('temporary disconnect');
+          }, 7000);
+        } else if (pc.connectionState === 'failed') {
+          if (this._disconnectGraceTimer) { clearTimeout(this._disconnectGraceTimer); this._disconnectGraceTimer = null; }
+          activateRelay('failed');
         }
       };
 
-      // Listen for peer ICE candidates
+      // Queue ICE candidates until remote SDP exists. Previously candidates arriving
+      // early were silently discarded, causing the joining player to stay disconnected.
       const peerCandPath = this.role === 'HOST' ? 'signal/guestCandidates' : 'signal/hostCandidates';
       const peerCandRef = this.roomRef.child(peerCandPath);
-      const onCand = peerCandRef.on('child_added', (snap) => {
+      const onCand = (snap) => {
         const cand = snap.val();
-        if (cand && pc.remoteDescription) {
-          pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
-        }
-      });
+        if (!cand || this.pc !== pc || this._leaving) return;
+        if (pc.remoteDescription) pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+        else this._iceCandidateQueue.push(cand);
+      };
+      peerCandRef.on('child_added', onCand);
       this.unsubCallbacks.push(() => peerCandRef.off('child_added', onCand));
-
-      // Fallback timer: if strict firewall blocks WebRTC after 4.5s, switch to RTDB relay seamlessly
-      setTimeout(() => {
-        if (this.active && !this._leaving && this.pc === pc && this.transport === 'SIGNALING') {
-          this.transport = 'RELAY';
-          this.startFirebaseRelayFallback();
-          if (!this._onlineReady) { this._onlineReady = true; this.enterOnlineCharSelect(); }
+      this.flushIceCandidateQueue = async () => {
+        if (this.pc !== pc || !pc.remoteDescription) return;
+        const queue = this._iceCandidateQueue.splice(0);
+        for (const candidate of queue) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch (e) {}
         }
-      }, 4500);
+      };
 
+      // Timeout fallback is intentionally longer, allowing slow mobile connections to finish ICE.
+      setTimeout(() => {
+        if (this.active && !this._leaving && this.pc === pc && this.transport === 'SIGNALING') activateRelay('ICE timeout');
+      }, 10000);
       return pc;
     },
 
@@ -14891,6 +14920,7 @@ window.OD_FIREBASE_CONFIG = {
     },
 
     async startWebRTCHost() {
+      // Fresh room codes isolate signaling; do not clear candidates because the guest may already have sent them.
       const pc = this.setupPeerConnection();
       // High-frequency input/snapshots are unordered and non-retransmitted so an
       // old packet cannot block a newer one. One-shot game events use a separate
@@ -14910,6 +14940,7 @@ window.OD_FIREBASE_CONFIG = {
         if (ans && !pc.currentRemoteDescription) {
           ansRef.off('value', onAns);
           await pc.setRemoteDescription(new RTCSessionDescription(ans));
+          if (this.flushIceCandidateQueue) await this.flushIceCandidateQueue();
         }
       });
       this.unsubCallbacks.push(() => ansRef.off('value', onAns));
@@ -14927,6 +14958,7 @@ window.OD_FIREBASE_CONFIG = {
         if (offer && !pc.currentRemoteDescription) {
           offerRef.off('value', onOffer);
           await pc.setRemoteDescription(new RTCSessionDescription(offer));
+          if (this.flushIceCandidateQueue) await this.flushIceCandidateQueue();
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
           await this.roomRef.child('signal/answer').set({ type: answer.type, sdp: answer.sdp });
@@ -17228,3 +17260,177 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
 </script>
 </body>
 </html>
+
+<!-- === PAINTER: canvas combo fighter add-on === -->
+<script>
+(()=>{
+ const C='#fb7185',B='#38bdf8',Y='#facc15',P='#a78bfa';
+ if(!CONFIG.JOB_ORDER.includes('PAINTER')) CONFIG.JOB_ORDER.push('PAINTER');
+ CONFIG.JOBS.PAINTER={id:'PAINTER',name:'화가',engName:'PAINTER',tagline:'붓으로 그림을 현실로 만드는 콤보 아티스트',gearSummary:'베레모 · 물감 얼룩 앞치마 · 팔레트 · 대형 붓 · 캔버스 가방',statBars:{hp:3,speed:4,reach:3},skillSummary:{normal:'붓 베기 → 위로 그리기 → 회전 붓 → 물감 찍기',skill1:'물감 폭탄 발사',skill2:'그림 괴물 소환',ultimate:'살아있는 명화: 캔버스 세계에서 그림 괴물의 난무'},stats:{maxHp:980,walkSpeed:6.25,backWalkSpeed:4.9,dashSpeed:15.8},firstNormal:'PAINT_N1',attacks:{
+ PAINT_N1:{name:'PAINT_N1',startup:5,active:4,recovery:8,damage:39,ultGainAttacker:5,ultGainDefender:4,hitstun:12,blockstun:8,knockbackX:2,hitstop:3,shake:4,hitbox:{offsetX:22,offsetY:-112,width:82,height:48},nextNormal:'PAINT_N2',canCancelInto:['PAINT_N2','SKILL1','SKILL2','ULTIMATE']},
+ PAINT_N2:{name:'PAINT_N2',startup:5,active:4,recovery:9,damage:45,ultGainAttacker:7,ultGainDefender:4,hitstun:16,blockstun:9,knockbackX:3,knockbackY:-2,hitstop:4,shake:5,hitbox:{offsetX:22,offsetY:-125,width:92,height:58},nextNormal:'PAINT_N3',canCancelInto:['PAINT_N3','SKILL1','SKILL2','ULTIMATE']},
+ PAINT_N3:{name:'PAINT_N3',startup:7,active:5,recovery:12,damage:53,ultGainAttacker:8,ultGainDefender:5,hitstun:17,blockstun:11,knockbackX:4,hitstop:5,shake:6,hitbox:{offsetX:20,offsetY:-112,width:105,height:66},nextNormal:'PAINT_N4',canCancelInto:['PAINT_N4','SKILL1','SKILL2','ULTIMATE']},
+ PAINT_N4:{name:'PAINT_N4',startup:9,active:5,recovery:17,damage:78,ultGainAttacker:11,ultGainDefender:6,hitstun:23,blockstun:14,knockbackX:11,knockbackY:-5,knockdown:true,hitstop:7,shake:9,hitbox:{offsetX:25,offsetY:-132,width:112,height:90},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
+ SKILL1:{name:'SKILL1',skillStyle:'PAINT_BOMB',startup:7,active:4,recovery:15,cooldown:210,ultGainOnCast:6,projectile:{visualType:'PAINT_BLOB',speed:17,radius:25,damage:62,ultGainAttacker:8,ultGainDefender:5,hitstun:16,blockstun:11,knockbackX:7,knockbackY:-2,hitstop:5,shake:7}},
+ SKILL2:{name:'SKILL2',skillStyle:'PAINT_BEAST',startup:10,active:6,recovery:18,cooldown:300,ultGainOnCast:7,damage:76,ultGainAttacker:9,ultGainDefender:5,hitstun:20,blockstun:12,knockbackX:9,knockbackY:-4,hitstop:6,shake:8,hitbox:{offsetX:120,offsetY:-100,width:150,height:100}},
+ ULTIMATE:{name:'ULTIMATE',ultStyle:'PAINT_MASTERPIECE',startup:8,active:5,recovery:38,flashFrames:12},
+ PAINT_COMBO1:{name:'PAINT_COMBO1',startup:9,active:8,recovery:22,damage:145,ultGainAttacker:0,ultGainDefender:8,hitstun:36,blockstun:20,knockbackX:17,knockbackY:-12,knockdown:true,hitstop:11,shake:17,hitbox:{offsetX:155,offsetY:-110,width:250,height:160}},
+ PAINT_COMBO2:{name:'PAINT_COMBO2',startup:12,active:10,recovery:28,damage:225,ultGainAttacker:0,ultGainDefender:10,hitstun:48,blockstun:24,knockbackX:22,knockbackY:-18,knockdown:true,hitstop:14,shake:22,hitbox:{offsetX:190,offsetY:-115,width:330,height:210}}
+ }};
+ const f0=Fighter.prototype.resetForRound; Fighter.prototype.resetForRound=function(...a){f0.apply(this,a);if(this.jobId==='PAINTER'){this.paintSeq=[];this.paintSeqTimer=0;this.paintComboFlash=0;this.paintSkill2Used=false;}};
+ const input0=Fighter.prototype.tryStartAttackInput;
+ Fighter.prototype.tryStartAttackInput=function(ps){if(this.jobId!=='PAINTER')return input0.call(this,ps);const c=this.controls;let k=null;if(INPUT.wasPressed(c.normal))k='N';else if(INPUT.wasPressed(c.skill1))k='S1';else if(INPUT.wasPressed(c.skill2))k='S2';else if(INPUT.wasPressed(c.ultimate))k='U';if(!k)return input0.call(this,ps);
+  if(this.paintSeqTimer<=0)this.paintSeq=[];this.paintSeqTimer=180;this.paintSeq.push(k);if(this.paintSeq.length>5)this.paintSeq=this.paintSeq.slice(-5);
+  const seq=this.paintSeq.join(',');if(seq==='N,S1,N,S2'&&this.cooldowns.SKILL2<=0){this.paintSeq=[];this.paintSeqTimer=0;this.cooldowns.SKILL2=300;this.startAttack('PAINT_COMBO1',ps);return true;}if(seq==='S1,S2,N,N,U'&&this.ult>=100){this.paintSeq=[];this.paintSeqTimer=0;this.ult=0;this.cooldowns.SKILL1=Math.max(this.cooldowns.SKILL1,180);this.cooldowns.SKILL2=Math.max(this.cooldowns.SKILL2,240);this.startAttack('PAINT_COMBO2',ps);return true;}
+  return input0.call(this,ps);};
+ const start0=Fighter.prototype.startAttack;Fighter.prototype.startAttack=function(type,ps){if(this.jobId==='PAINTER'&&['SKILL1','SKILL2','ULTIMATE'].includes(type)){const a=this.attacks[type];if(this.cooldowns[type]>0||(type==='ULTIMATE'&&this.ult<100))return;this.state='ATTACK';this.attackType=type;this.stateTimer=0;this.attackHasHit=false;this.cooldowns[type]=a.cooldown||0;if(type==='ULTIMATE')this.ult=0;const list=ps||GAME.projectiles||[];if(type==='SKILL1'){const spec={visualType:'PAINT_BLOB',speed:17,radius:27,damage:66,hitstun:18,blockstun:12,knockbackX:8,knockbackY:-3,ultGainAttacker:8,ultGainDefender:5,hitstop:5,shake:7};list.push(new Projectile(this,this.x+this.facing*38,this.y-115,this.facing,spec,false));}else if(type==='SKILL2'){const spec={visualType:'PAINT_BEAST',speed:13,radius:40,damage:88,hitstun:23,blockstun:14,knockbackX:12,knockbackY:-7,knockdown:true,ultGainAttacker:10,ultGainDefender:6,hitstop:7,shake:10};list.push(new Projectile(this,this.x+this.facing*40,this.y-115,this.facing,spec,false));}else{for(let i=-2;i<=2;i++){const spec={visualType:'PAINT_MASTERPIECE',speed:14,radius:37,damage:42,hitstun:17,blockstun:10,knockbackX:5,knockbackY:-2,ultGainAttacker:0,ultGainDefender:3,hitstop:4,shake:6};const pr=new Projectile(this,this.x+this.facing*38,this.y-120,this.facing,spec,false);pr.vy=i*2.4;list.push(pr);}}return;}if(this.jobId==='PAINTER'&&['PAINT_COMBO1','PAINT_COMBO2'].includes(type)){const a=this.attacks[type];this.state='ATTACK';this.attackType=type;this.stateTimer=0;this.attackHasHit=false;this.attackInstanceId=(this.attackInstanceId||0)+1;this.activeBeatIndex=0;this.paintComboFlash=28;return;}return start0.call(this,type,ps);};
+ const upd0=Fighter.prototype.update;Fighter.prototype.update=function(e,ps,can){const r=upd0.call(this,e,ps,can);if(this.jobId==='PAINTER'){if(this.paintSeqTimer>0)this.paintSeqTimer--;if(this.paintSeqTimer<=0)this.paintSeq=[];if(this.paintComboFlash>0)this.paintComboFlash--;}return r;};
+ // Distinct painter silhouette: beret, palette, paint-splashed apron, tubes, canvas pack and oversized brush.
+ const costume0=RENDERER.drawClassCostume;RENDERER.drawClassCostume=function(ctx,f,p){costume0.call(this,ctx,f,p);if(!f||f.jobId!=='PAINTER')return;const {headX,headY,shoulderX,shoulderY,hipX,hipY,frontHand,dir}=p,x=f.x,y=f.y;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  // apron over jacket
+  ctx.fillStyle='#f1e8d5';ctx.strokeStyle='#4b3527';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+shoulderX-dir*17,y+shoulderY+5);ctx.lineTo(x+shoulderX+dir*18,y+shoulderY+5);ctx.lineTo(x+hipX+dir*20,y+hipY+20);ctx.lineTo(x+hipX-dir*22,y+hipY+20);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#d97706';ctx.fillRect(x+hipX-16,y+hipY+3,32,17);ctx.strokeRect(x+hipX-16,y+hipY+3,32,17);
+  // colorful paint stains
+  for(let i=0;i<7;i++){ctx.fillStyle=[C,B,Y,P,'#34d399'][i%5];ctx.beginPath();ctx.arc(x+hipX-17+(i*11)%34,y+hipY-2+(i%3)*8,3+(i%2),0,Math.PI*2);ctx.fill();}
+  // beret silhouette
+  ctx.fillStyle='#b91c1c';ctx.strokeStyle='#4c1010';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x+headX-dir*3,y+headY-19,27,11,-dir*.15,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(x+headX-dir*14,y+headY-23,8,0,Math.PI*2);ctx.fill();
+  // palette strapped to side, paint wells
+  ctx.fillStyle='#8b5e34';ctx.strokeStyle='#3f2916';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x+hipX-dir*29,y+hipY+8,19,14,-.3,0,Math.PI*2);ctx.fill();ctx.stroke();for(let i=0;i<4;i++){ctx.fillStyle=[C,B,Y,P][i];ctx.beginPath();ctx.arc(x+hipX-dir*36+i*6,y+hipY+3+(i%2)*8,3.5,0,Math.PI*2);ctx.fill();}
+  // canvas backpack
+  ctx.fillStyle='#c4a77d';ctx.strokeStyle='#5b4630';ctx.lineWidth=3;ctx.fillRect(x- dir*30-10,y-145,23,36);ctx.strokeRect(x-dir*30-10,y-145,23,36);ctx.strokeStyle='#e8d6b5';ctx.lineWidth=2;ctx.strokeRect(x-dir*30-6,y-141,15,27);
+  // oversized brush held in front; hand position anchored, angled while attacking
+  const hx=x+frontHand.x+dir*10,hy=y+frontHand.y-4,active=f.state==='ATTACK'&&String(f.attackType).startsWith('PAINT_'),phase=Math.min(1,(f.stateTimer||0)/12),angle=active?(-.9+phase*1.7)*dir:-.8*dir;ctx.translate(hx,hy);ctx.rotate(angle);ctx.strokeStyle='#6b3f20';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-76);ctx.stroke();ctx.strokeStyle='#d6b889';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-3,-15);ctx.lineTo(3,-15);ctx.stroke();ctx.fillStyle='#7c2d12';ctx.strokeStyle='#3b1609';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-9,-77);ctx.lineTo(9,-77);ctx.lineTo(7,-104);ctx.lineTo(-7,-104);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=active?[C,B,Y,P][Math.floor((f.stateTimer||0)/3)%4]:'#f59e0b';ctx.beginPath();ctx.moveTo(-7,-103);ctx.quadraticCurveTo(-14,-119,-2,-124);ctx.quadraticCurveTo(8,-116,7,-103);ctx.closePath();ctx.fill();ctx.restore();};
+ // painter FX overhaul: elegant ink/paint strokes, layered impact bursts, cinematic canvas portal
+ const fx0=drawDragonKnightEffects;drawDragonKnightEffects=function(ctx,g){fx0(ctx,g);if(!g||!['FIGHT','INTRO'].includes(g.phase))return;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const now=performance.now()/1000,pal=['#ff4d8d','#38bdf8','#facc15','#a78bfa','#34d399','#ff8a3d'];
+ const stroke=(x1,y1,x2,y2,color,w,alpha=1)=>{ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+ const burst=(x,y,q,scale=1)=>{ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';for(let i=0;i<18;i++){let a=i*Math.PI*2/18+now*.18,len=(24+Math.sin(now*8+i)*12)*q*scale;stroke(Math.cos(a)*9,Math.sin(a)*9,Math.cos(a)*len,Math.sin(a)*len,pal[i%pal.length],(7-i%4)*scale,1-q*.55);}ctx.globalAlpha=.8*(1-q);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,13*q*scale,0,Math.PI*2);ctx.fill();ctx.restore();};
+ for(const f of [g.p1,g.p2])if(f&&f.jobId==='PAINTER'){const x=f.x,y=f.y,dir=f.facing||1,at=f.attackType,t=f.stateTimer||0,q=Math.min(1,t/18),active=f.state==='ATTACK';
+  if(active&&at&&at.startsWith('PAINT_')){ctx.globalCompositeOperation='lighter';const cx=x+dir*(70+q*40),cy=y-112;
+   // crisp brush-cut arcs instead of cartoon splashes
+   for(let k=0;k<3;k++){let a0=(-1.45+k*.36+q*.4)*dir,a1=(.65+k*.32+q*.6)*dir;ctx.globalAlpha=.85-k*.2;ctx.strokeStyle=pal[(Math.floor(t/2)+k)%pal.length];ctx.lineWidth=15-k*4;ctx.beginPath();ctx.arc(cx,cy,54+k*27+q*60,a0,a1);ctx.stroke();}
+   if(at==='SKILL1'){// compressed ink orb, then sharp radial burst
+    const pulse=1+Math.sin(now*18)*.08;ctx.globalAlpha=.9;const gr=ctx.createRadialGradient(cx,cy,2,cx,cy,42*pulse);gr.addColorStop(0,'#fff');gr.addColorStop(.25,'#f9a8d4');gr.addColorStop(.6,'#fb7185');gr.addColorStop(1,'rgba(251,113,133,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,42*pulse,0,Math.PI*2);ctx.fill();for(let i=0;i<8;i++){let a=now*3+i*Math.PI/4;stroke(cx+Math.cos(a)*24,cy+Math.sin(a)*24,cx+Math.cos(a)*67,cy+Math.sin(a)*67,pal[i%pal.length],5,.65);}
+   }else if(at==='SKILL2'){// hand-painted beast silhouette emerging from sweeping ink
+    let bx=x+dir*(95+q*75),by=y-100;ctx.globalAlpha=.8*(1-q*.3);ctx.fillStyle='rgba(20,15,35,.65)';ctx.beginPath();ctx.ellipse(bx,by,66+q*22,42+q*16,dir*.15,0,Math.PI*2);ctx.fill();
+    for(let j=0;j<7;j++){let yy=by-38+j*12;stroke(bx-dir*38,yy,bx+dir*(58+Math.sin(now*5+j)*15),yy-18,pal[j%pal.length],13-j,0.88);}
+    // angular eyes and claw marks
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx+dir*27,by-13,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff2d75';ctx.beginPath();ctx.arc(bx+dir*29,by-13,2.5,0,Math.PI*2);ctx.fill();for(let j=0;j<3;j++)stroke(bx+dir*(45+j*8),by+20,bx+dir*(85+j*9),by+45,pal[j],5,.8);
+   }else if(at==='ULTIMATE'){// layered canvas portal, framed by painterly ribbons
+    let w=230+q*150,h=220+q*100,px=x+dir*125;ctx.globalAlpha=.72;ctx.strokeStyle='#f8fafc';ctx.lineWidth=7;ctx.strokeRect(px-w/2,y-260-h/2,w,h);ctx.globalAlpha=.25;ctx.fillStyle='#0f172a';ctx.fillRect(px-w/2,y-260-h/2,w,h);for(let j=0;j<10;j++){let yy=y-390+j*30;ctx.globalAlpha=.75;stroke(px-w/2,yy,px+w/2,yy+Math.sin(now*3+j)*55,pal[j%pal.length],18-j*.8,.75);}
+    burst(px,y-260,q*.65,1.4);
+   }else if(at==='PAINT_COMBO1'){// concentrated forward slash, afterimage ribbons
+    for(let j=0;j<5;j++){let sy=y-75-j*19;ctx.globalAlpha=.8-j*.1;stroke(x+dir*25,sy,x+dir*(260+q*130),sy-70+Math.sin(now*4+j)*16,pal[j],18-j*2);}
+    burst(x+dir*280,y-145,q,1.35);
+   }else if(at==='PAINT_COMBO2'){// full-frame cinematic canvas fracture
+    const px=x+dir*155,py=y-235,w=310+q*90,h=260+q*80;ctx.globalAlpha=.9;ctx.strokeStyle='#e2e8f0';ctx.lineWidth=12;ctx.strokeRect(px-w/2,py-h/2,w,h);ctx.globalAlpha=.24;ctx.fillStyle='#312e81';ctx.fillRect(px-w/2,py-h/2,w,h);for(let j=0;j<9;j++){ctx.globalAlpha=.85;stroke(px-w/2,py-h/2+j*h/9,px+w/2,py-h/2+j*h/9+Math.sin(now*2+j)*48,pal[j%pal.length],20-j,0.85);}burst(px,py,q,2.1);
+   }else{burst(cx,cy,q,.8);}
+   ctx.globalCompositeOperation='source-over';
+  }
+ }
+ // projectile trails: give every paint projectile a directional, tapered ribbon
+ for(const pr of (g.projectiles||[])){const typ=pr.visualType||pr.spec?.visualType;if(!['PAINT_BLOB','PAINT_BEAST','PAINT_MASTERPIECE'].includes(typ))continue;const px=pr.x,py=pr.y,dir=pr.vx>=0?1:-1;ctx.save();ctx.globalCompositeOperation='lighter';for(let j=0;j<6;j++){stroke(px-dir*(j*12),py+Math.sin(now*10+j)*5,px-dir*(j*12+25),py+Math.sin(now*10+j+1)*11,pal[j],13-j*1.5,.55);}ctx.globalAlpha=.9;ctx.fillStyle=typ==='PAINT_BEAST'?'#a78bfa':typ==='PAINT_MASTERPIECE'?'#facc15':'#fb7185';ctx.beginPath();ctx.arc(px,py,Math.max(12,(pr.radius||24)*.65),0,Math.PI*2);ctx.fill();ctx.restore();}
+ ctx.restore();};
+})();
+</script>
+
+<!-- Painter monster and skill visuals: refined dark-fantasy paint summon -->
+<script>
+(()=>{
+const prev=drawDragonKnightEffects;drawDragonKnightEffects=function(ctx,g){prev(ctx,g);if(!g||!['FIGHT','INTRO'].includes(g.phase))return;const tm=performance.now()/1000;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+function glow(x,y,r,c){let z=ctx.createRadialGradient(x,y,1,x,y,r);z.addColorStop(0,c);z.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=z;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function beast(x,y,scale,dir,phase,alpha=1){ctx.save();ctx.translate(x,y);ctx.scale(dir*scale,scale);ctx.globalAlpha=alpha;ctx.globalCompositeOperation='lighter';glow(0,0,100,'rgba(124,58,237,.22)');
+// painted smoke mantle
+for(let i=0;i<6;i++){ctx.strokeStyle=['#7c3aed','#2563eb','#db2777','#111827','#a855f7','#38bdf8'][i];ctx.globalAlpha=alpha*(.48+i*.055);ctx.lineWidth=24-i*3;ctx.beginPath();ctx.ellipse(-5+Math.sin(phase+i)*12,-18,62+i*8,44+i*5,Math.sin(phase)*.2,i*.65,i*.65+Math.PI*1.35);ctx.stroke();}
+// body silhouette, beast head and shoulders
+ctx.globalAlpha=alpha*.92;let gr=ctx.createLinearGradient(-60,-65,65,45);gr.addColorStop(0,'#0b1020');gr.addColorStop(.45,'#312e81');gr.addColorStop(1,'#6d28d9');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(-54,18);ctx.quadraticCurveTo(-82,-6,-54,-48);ctx.lineTo(-35,-75);ctx.lineTo(-12,-54);ctx.quadraticCurveTo(20,-91,44,-57);ctx.lineTo(68,-66);ctx.lineTo(59,-30);ctx.quadraticCurveTo(85,-7,52,26);ctx.lineTo(36,62);ctx.lineTo(18,42);ctx.lineTo(4,76);ctx.lineTo(-16,45);ctx.lineTo(-38,64);ctx.lineTo(-39,34);ctx.closePath();ctx.fill();
+// horns and brush claws
+ctx.strokeStyle='#c4b5fd';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-30,-50);ctx.quadraticCurveTo(-55,-85,-66,-93);ctx.moveTo(34,-51);ctx.quadraticCurveTo(54,-88,74,-84);ctx.stroke();ctx.strokeStyle='#f0abfc';ctx.lineWidth=6;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(40+i*8,23);ctx.lineTo(65+i*10,62+i*7);ctx.stroke();}
+// eyes
+glow(20,-38,20,'rgba(244,63,94,.6)');ctx.fillStyle='#fef08a';ctx.beginPath();ctx.ellipse(20,-38,8,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fb7185';ctx.beginPath();ctx.ellipse(20,-38,3,4,0,0,Math.PI*2);ctx.fill();
+// mouth and fangs
+ctx.strokeStyle='#fda4af';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(8,-14);ctx.quadraticCurveTo(30,-4,47,-18);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(20,-12);ctx.lineTo(25,2);ctx.lineTo(30,-10);ctx.fill();
+// floating paint fragments
+for(let k=0;k<12;k++){let a=phase*1.4+k*Math.PI*2/12,rr=78+Math.sin(phase*2+k)*15;ctx.fillStyle=['#f472b6','#60a5fa','#c4b5fd','#facc15'][k%4];ctx.globalAlpha=alpha*.8;ctx.beginPath();ctx.ellipse(Math.cos(a)*rr,Math.sin(a)*rr*.7,4+ k%3,10, a,0,Math.PI*2);ctx.fill();}
+ctx.restore();}
+for(const f of [g.p1,g.p2])if(f?.jobId==='PAINTER'&&f.state==='ATTACK'){const t=f.stateTimer||0,dir=f.facing||1,x=f.x+dir*145,y=f.y-170; if(f.attackType==='SKILL2'){beast(x+dir*t*8,y,1.1,dir,tm+t*.12,Math.max(.25,1-t/24));glow(x,y,115,'rgba(147,51,234,.28)');}if(f.attackType==='ULTIMATE'){// summon monster emerging from a dimensional canvas, not just projectile spread
+ctx.globalCompositeOperation='lighter';let portalX=f.x+dir*115,portalY=f.y-255;ctx.strokeStyle='#e9d5ff';ctx.lineWidth=5;ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(portalX,portalY,95+Math.sin(tm*5)*8,150,0,0,Math.PI*2);ctx.stroke();glow(portalX,portalY,150,'rgba(139,92,246,.25)');beast(portalX+dir*(25+t*3),portalY+20,1.65,dir,tm+t*.1,Math.min(1,t/5));for(let i=0;i<8;i++){let a=tm*1.7+i*Math.PI/4;ctx.strokeStyle=['#f472b6','#60a5fa','#c4b5fd','#facc15'][i%4];ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(portalX+Math.cos(a)*105,portalY+Math.sin(a)*140);ctx.lineTo(portalX+Math.cos(a)*170,portalY+Math.sin(a)*210);ctx.stroke();}}if(f.attackType==='SKILL1'){// painterly explosive projectile charge
+glow(x,y,90,'rgba(244,63,94,.35)');ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){ctx.strokeStyle=['#fda4af','#f0abfc','#facc15'][i];ctx.lineWidth=6-i;ctx.beginPath();ctx.arc(x,y,28+i*17,tm*3+i,tm*3+i+Math.PI*1.45);ctx.stroke();}}}
+for(const pr of g.projectiles||[]){let typ=pr.visualType||pr.spec?.visualType;if(typ==='PAINT_BEAST'){beast(pr.x,pr.y,1.05,pr.vx>=0?1:-1,tm,1);glow(pr.x,pr.y,75,'rgba(168,85,247,.22)');}else if(typ==='PAINT_MASTERPIECE'){beast(pr.x,pr.y,.68,pr.vx>=0?1:-1,tm+pr.vy*.1,.9);glow(pr.x,pr.y,60,'rgba(250,204,21,.18)');}else if(typ==='PAINT_BLOB'){ctx.globalCompositeOperation='lighter';glow(pr.x,pr.y,65,'rgba(244,63,94,.45)');ctx.fillStyle='#fff1f2';ctx.beginPath();ctx.arc(pr.x,pr.y,pr.radius*.52,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fb7185';ctx.lineWidth=7;ctx.beginPath();ctx.arc(pr.x,pr.y,pr.radius*.85,tm*4,tm*4+Math.PI*1.6);ctx.stroke();}}
+ctx.restore();};})();
+</script>
+
+<!-- Painter VFX v3: make every attack read as a painted artwork coming to life -->
+<script>
+(()=>{
+const prior=drawDragonKnightEffects;
+drawDragonKnightEffects=function(ctx,g){
+ prior(ctx,g); if(!g||!['FIGHT','INTRO'].includes(g.phase))return;
+ const tm=performance.now()/1000; ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ const inks=['#ff4f91','#36c9ff','#ffd84d','#9d70ff','#42e6a4','#ff793f'];
+ function glow(x,y,r,color){const z=ctx.createRadialGradient(x,y,1,x,y,r);z.addColorStop(0,color);z.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=z;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ function stroke(x1,y1,x2,y2,c,w,a=1){ctx.globalAlpha=a;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+ function canvasPortal(x,y,w,h,t,alpha=1){ctx.save();ctx.globalAlpha=alpha; // canvas frame and visible white canvas
+ ctx.fillStyle='rgba(17,12,34,.88)';ctx.fillRect(x-w/2,y-h/2,w,h);
+ ctx.strokeStyle='#f8f1df';ctx.lineWidth=10;ctx.strokeRect(x-w/2,y-h/2,w,h);ctx.strokeStyle='#9b6b3e';ctx.lineWidth=4;ctx.strokeRect(x-w/2+7,y-h/2+7,w-14,h-14);
+ // textured artwork, unmistakably brush-painted
+ for(let i=0;i<9;i++){let yy=y-h*.38+i*h*.095;stroke(x-w*.38,yy,x+w*.35,yy+Math.sin(t*2+i)*h*.07,inks[i%inks.length],h*.065,.8);}
+ ctx.globalAlpha=alpha*.8;ctx.fillStyle='#fff4c7';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('LIVE PAINT',x,y+h*.42);ctx.restore();}
+ function paintedBeast(x,y,s,d,t,a=1){ctx.save();ctx.translate(x,y);ctx.scale(d*s,s);ctx.globalAlpha=a;
+ // energetic brushstroke silhouette
+ glow(0,-5,100,'rgba(126,34,206,.4)');
+ const body=ctx.createLinearGradient(-65,-65,70,55);body.addColorStop(0,'#17132c');body.addColorStop(.45,'#5330a6');body.addColorStop(1,'#b83280');ctx.fillStyle=body;ctx.strokeStyle='#e6b9ff';ctx.lineWidth=4;
+ ctx.beginPath();ctx.moveTo(-58,15);ctx.quadraticCurveTo(-83,-15,-49,-55);ctx.lineTo(-32,-83);ctx.lineTo(-8,-56);ctx.quadraticCurveTo(4,-92,35,-62);ctx.lineTo(62,-75);ctx.lineTo(53,-39);ctx.quadraticCurveTo(82,-14,61,22);ctx.lineTo(40,52);ctx.lineTo(21,38);ctx.lineTo(5,75);ctx.lineTo(-15,45);ctx.lineTo(-38,68);ctx.lineTo(-42,33);ctx.closePath();ctx.fill();ctx.stroke();
+ // unmistakable horns, ear, teeth and claws
+ ctx.strokeStyle='#f7d6ff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-33,-51);ctx.quadraticCurveTo(-65,-85,-78,-103);ctx.moveTo(36,-55);ctx.quadraticCurveTo(61,-93,80,-94);ctx.stroke();
+ ctx.fillStyle='#ffeb77';ctx.beginPath();ctx.ellipse(19,-36,10,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#241026';ctx.beginPath();ctx.ellipse(22,-36,3,5,0,0,Math.PI*2);ctx.fill();glow(20,-36,20,'rgba(255,40,110,.6)');
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(5,-12);ctx.lineTo(12,4);ctx.lineTo(19,-10);ctx.lineTo(28,6);ctx.lineTo(36,-13);ctx.fill();
+ ctx.strokeStyle='#ffb4e1';ctx.lineWidth=7;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(35+i*8,18);ctx.lineTo(61+i*10,55+i*9);ctx.stroke();}
+ // painted legs, thick directional brush tails
+ for(let i=0;i<3;i++){stroke(-32+i*14,37,-48+i*22,78,inks[i],13,0.9);}
+ for(let i=0;i<7;i++){let q=(t*1.4+i*1.1),xx=Math.cos(q)*85,yy=Math.sin(q)*58;stroke(xx,yy,xx+Math.cos(q)*24,yy+Math.sin(q)*32,inks[i%inks.length],8,0.8);}
+ ctx.restore();}
+ for(const f of [g.p1,g.p2])if(f&&f.jobId==='PAINTER'&&f.state==='ATTACK'){
+ const x=f.x,y=f.y,d=f.facing||1,t=f.stateTimer||0,at=f.attackType,front=x+d*130,cy=y-150;
+ if(at==='SKILL1'){
+  // brush paints a sharp slash, then a framed ink seal orb
+  ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++)stroke(x+d*20,y-95-i*8,x+d*(110+i*18),y-150+i*7,inks[i],16-i*2,.8);
+  glow(front,cy,80,'rgba(255,70,140,.45)');ctx.strokeStyle='#fff2df';ctx.lineWidth=5;ctx.beginPath();ctx.arc(front,cy,34+Math.sin(tm*9)*5,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='#ff4f91';ctx.beginPath();ctx.arc(front,cy,23,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(front-7,cy-6,8,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<8;i++){let a=tm*2+i*Math.PI/4;stroke(front+Math.cos(a)*28,cy+Math.sin(a)*28,front+Math.cos(a)*65,cy+Math.sin(a)*65,inks[i%6],5,.8);}
+ }
+ if(at==='SKILL2'){
+  // painted mini-canvas, claws tearing through its surface, beast reveal
+  const q=Math.min(1,t/8),px=x+d*(90+q*40),py=y-170;canvasPortal(px,py,150,185,tm+t*.1,.95);
+  ctx.save();ctx.globalCompositeOperation='lighter';for(let k=0;k<5;k++)stroke(px-d*65,py-60+k*26,px+d*(70+k*9),py+30-k*18,inks[k],13,.85);
+  paintedBeast(px+d*(t*4),py+25,.78,d,tm+t*.15,Math.min(1,t/4));ctx.restore();
+ }
+ if(at==='ULTIMATE'){
+  // unmistakable sequence: a giant framed painting opens, beast steps out, then a painted shockwave
+  const px=x+d*150,py=y-240;canvasPortal(px,py,280,340,tm+t*.1,1);
+  paintedBeast(px+d*(t*7),py+20,1.55,d,tm+t*.13,Math.min(1,t/3));
+  ctx.globalCompositeOperation='lighter';glow(px,py+80,190,'rgba(168,85,247,.3)');
+  for(let i=0;i<8;i++){let a=tm*1.8+i*Math.PI/4;stroke(px+Math.cos(a)*80,py+Math.sin(a)*110,px+Math.cos(a)*210,py+Math.sin(a)*260,inks[i%6],18-i,.8);}
+  // readable move title for the cast moment
+  ctx.globalAlpha=1;ctx.fillStyle='#fff4d6';ctx.strokeStyle='#30164d';ctx.lineWidth=5;ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.strokeText('살아있는 명화!',px,py-190);ctx.fillText('살아있는 명화!',px,py-190);
+ }
+ if(at==='PAINT_COMBO1'||at==='PAINT_COMBO2'){
+  const px=x+d*(at==='PAINT_COMBO1'?240:180),py=y-230;canvasPortal(px,py,at==='PAINT_COMBO1'?210:320,at==='PAINT_COMBO1'?240:340,tm,1);
+  paintedBeast(px+d*t*5,py+20,at==='PAINT_COMBO1'?1.1:1.65,d,tm+t*.12,1);
+  ctx.globalCompositeOperation='lighter';for(let i=0;i<8;i++)stroke(x+d*30,y-70-i*10,px+d*150,py-120+i*30,inks[i%6],20-i,0.75);
+ }
+ }
+ // Projectiles: visually depict actual attack as a paint mark, brush slash, or living artwork
+ for(const pr of g.projectiles||[]){const typ=pr.visualType||pr.spec?.visualType;if(!['PAINT_BLOB','PAINT_BEAST','PAINT_MASTERPIECE'].includes(typ))continue;
+ const d=pr.vx>=0?1:-1,px=pr.x,py=pr.y;ctx.save();ctx.globalCompositeOperation='lighter';
+ if(typ==='PAINT_BLOB'){
+  // flying paint seal: thick brushstroke ring + ink core
+  for(let k=0;k<4;k++){ctx.strokeStyle=inks[k];ctx.lineWidth=13-k*2;ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(px,py,pr.radius*(1.1+k*.3),pr.radius*(.6+k*.15),d*.5,tm*2+k,tm*2+k+Math.PI*1.5);ctx.stroke();}
+  glow(px,py,pr.radius*2,'rgba(255,60,130,.45)');ctx.fillStyle='#fff5dc';ctx.beginPath();ctx.arc(px,py,pr.radius*.32,0,Math.PI*2);ctx.fill();
+ }else if(typ==='PAINT_BEAST'){paintedBeast(px,py,1.05,d,tm,1);for(let k=0;k<4;k++)stroke(px-d*65,py+30-k*15,px-d*125,py+45-k*23,inks[k],12,.8);}
+ else { // ultimate's five shots: framed painting fragments with miniature beasts
+  canvasPortal(px,py,82,100,tm+pr.vy*.1,.9);paintedBeast(px,py,Math.max(.45,(pr.radius||35)/52),d,tm+pr.vy*.1,.95);
+  for(let k=0;k<3;k++)stroke(px-d*28,py+20-k*8,px-d*70,py+35-k*18,inks[k],8,.8);
+ }
+ ctx.restore();}
+ ctx.restore();};
+})();
+</script>
