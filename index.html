@@ -1396,7 +1396,7 @@ window.OD_FIREBASE_CONFIG = {
               name: 'PIRATE_SLASH1',
               startup: 4,
               active: 4,
-              recovery: 9,
+              recovery: 11,
               damage: 38,
               ultGainAttacker: 6,
               ultGainDefender: 4,
@@ -1415,7 +1415,7 @@ window.OD_FIREBASE_CONFIG = {
               name: 'PIRATE_SLASH2',
               startup: 4,
               active: 4,
-              recovery: 10,
+              recovery: 12,
               damage: 44,
               ultGainAttacker: 7,
               ultGainDefender: 4,
@@ -1434,7 +1434,7 @@ window.OD_FIREBASE_CONFIG = {
               name: 'PIRATE_SLASH3',
               startup: 5,
               active: 5,
-              recovery: 11,
+              recovery: 13,
               damage: 52,
               ultGainAttacker: 8,
               ultGainDefender: 5,
@@ -1453,7 +1453,7 @@ window.OD_FIREBASE_CONFIG = {
               name: 'PIRATE_UPPER_SLASH',
               startup: 6,
               active: 6,
-              recovery: 15,
+              recovery: 18,
               damage: 78,
               ultGainAttacker: 11,
               ultGainDefender: 7,
@@ -2227,7 +2227,7 @@ window.OD_FIREBASE_CONFIG = {
           gearSummary:'황토색 승복 · 삭발한 머리 · 굵은 염주 · 육환장',
           statBars:{hp:5,speed:2,reach:3},
           skillSummary:{normal:'육환장 좌우 휘두르기 → 강력한 내려찍기',skill1:'금강장: 황금 손바닥 충격파 발사',skill2:'금강불괴: 황금화되어 받는 피해 60% 감소, 이동 속도 대폭 감소',ultimate:'여래신장: 배경에 거대한 부처님이 나타나 천상의 손바닥으로 내리눌러 피해와 기절'},
-          stats:{maxHp:1080,walkSpeed:5.35,backWalkSpeed:4.15,dashSpeed:13.6}, firstNormal:'MONK_STAFF1',
+          stats:{maxHp:1120,walkSpeed:5.65,backWalkSpeed:4.4,dashSpeed:14.0}, firstNormal:'MONK_STAFF1',
           attacks:{
             MONK_STAFF1:{name:'MONK_STAFF1',startup:6,active:5,recovery:10,damage:48,ultGainAttacker:7,ultGainDefender:4,hitstun:14,blockstun:10,knockbackX:3.5,hitstop:5,shake:6,hitbox:{offsetX:25,offsetY:-116,width:105,height:48},nextNormal:'MONK_STAFF2',canCancelInto:['MONK_STAFF2','SKILL1','SKILL2','ULTIMATE']},
             MONK_STAFF2:{name:'MONK_STAFF2',startup:7,active:5,recovery:12,damage:56,ultGainAttacker:8,ultGainDefender:5,hitstun:16,blockstun:11,knockbackX:4.2,hitstop:6,shake:7,hitbox:{offsetX:24,offsetY:-120,width:112,height:52},nextNormal:'MONK_STAFF3',canCancelInto:['MONK_STAFF3','SKILL1','SKILL2','ULTIMATE']},
@@ -2273,7 +2273,7 @@ window.OD_FIREBASE_CONFIG = {
           attacks:{
             TIME_SECOND:{name:'TIME_SECOND',startup:4,active:4,recovery:8,damage:34,ultGainAttacker:4,ultGainDefender:3,hitstun:9,blockstun:7,knockbackX:2.0,hitstop:2,shake:3,lungeX:2,hitbox:{offsetX:42,offsetY:-112,width:82,height:28},nextNormal:'TIME_MINUTE',canCancelInto:['TIME_MINUTE','SKILL1','SKILL2','ULTIMATE']},
             TIME_MINUTE:{name:'TIME_MINUTE',startup:5,active:5,recovery:9,damage:42,ultGainAttacker:6,ultGainDefender:4,hitstun:12,blockstun:8,knockbackX:3.5,knockbackY:-2,hitstop:3,shake:4,hitbox:{offsetX:38,offsetY:-132,width:100,height:54},nextNormal:'TIME_HOUR',canCancelInto:['TIME_HOUR','SKILL1','SKILL2','ULTIMATE']},
-            TIME_HOUR:{name:'TIME_HOUR',startup:8,active:6,recovery:17,damage:78,ultGainAttacker:10,ultGainDefender:6,hitstun:20,blockstun:12,knockbackX:8.5,knockbackY:-5,knockdown:true,hitstop:7,shake:9,hitbox:{offsetX:36,offsetY:-102,width:112,height:86},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
+            TIME_HOUR:{name:'TIME_HOUR',startup:8,active:6,recovery:21,damage:78,ultGainAttacker:10,ultGainDefender:6,hitstun:20,blockstun:12,knockbackX:8.5,knockbackY:-5,knockdown:true,hitstop:7,shake:9,hitbox:{offsetX:36,offsetY:-102,width:112,height:86},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
             TIME_SWORD_SHOT:{name:'TIME_SWORD_SHOT',startup:5,active:1,recovery:12,damage:0,ultGainAttacker:0,ultGainDefender:0,hitstun:0,blockstun:0,knockbackX:0,hitstop:0,shake:0,hitbox:null},
             SKILL1:{name:'SKILL1',startup:1,active:1,recovery:10,cooldown:360,skillStyle:'TIME_REWIND',ultGainOnCast:8},
             SKILL2:{name:'SKILL2',startup:1,active:1,recovery:10,cooldown:420,skillStyle:'TIME_BOMB',ultGainOnCast:8},
@@ -12152,9 +12152,10 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
       TAEKWONDO:{cooldowns:{SKILL1:360,SKILL2:420},overrides:{SKILL1:{buffDuration:300},SKILL2:{buffDuration:300,defMult:0.75,projectile:{damage:115}},ULTIMATE:{healAmount:80,pushRadius:210}}},
       GAMBLER:{cooldowns:{SKILL1:150,SKILL2:210},overrides:{SKILL1:{projectile:{damage:55}},ULTIMATE:{buffDuration:360,damageMult:1.25,speedMult:1.18,defenseMult:0.80,healAmount:60}}},
       HUNTER:{cooldowns:{SKILL1:180,SKILL2:600},overrides:{SKILL2:{buffDuration:300,damageMult:1.30},ULTIMATE:{projectile:{damage:80,hitstun:108}}}},
-      BEGGAR:{cooldowns:{SKILL1:360,SKILL2:480},overrides:{SKILL1:{duration:150},SKILL2:{buffDuration:120},ULTIMATE:{rainDuration:240,coinInterval:14,silverDamage:18,goldDamage:30}}},
-      AI_ROBOT:{cooldowns:{SKILL1:360,SKILL2:300},overrides:{SKILL1:{sealDuration:150,evolvedDuration:210}}},
-      PASTOR:{cooldowns:{SKILL1:420,SKILL2:540},overrides:{SKILL1:{duration:210,healPerTick:8,damagePerTick:14},SKILL2:{duration:132},ULTIMATE:{active:120,damage:110,stun:102}}},
+      BEGGAR:{cooldowns:{SKILL1:330,SKILL2:480},overrides:{BEG_CAN:{damage:46},BEG_TRIP:{damage:58},BEG_SLAM:{damage:100},SKILL1:{duration:150},SKILL2:{buffDuration:135},ULTIMATE:{rainDuration:240,coinInterval:12,silverDamage:20,goldDamage:33}}},
+      AI_ROBOT:{cooldowns:{SKILL1:300,SKILL2:240},overrides:{AI_BLADE1:{damage:48},AI_BLADE2:{damage:58},AI_BLADE3:{damage:90},AI_RING1:{projectile:{damage:38}},AI_RING2:{projectile:{damage:42}},AI_RING3:{projectile:{damage:58}},SKILL1:{sealDuration:180,evolvedDuration:240}}},
+      PASTOR:{cooldowns:{SKILL1:420,SKILL2:540},overrides:{PASTOR_BOOK1:{damage:58},PASTOR_BOOK_THROW:{projectile:{damage:82}},SKILL1:{duration:270,healPerTick:10,damagePerTick:18},SKILL2:{duration:165},ULTIMATE:{active:120,damage:125,stun:110}}},
+      MONK:{overrides:{MONK_STAFF1:{damage:54},MONK_STAFF2:{damage:64},MONK_STAFF3:{damage:110},SKILL1:{projectile:{damage:120,speed:19}},SKILL2:{goldDuration:270},ULTIMATE:{damage:125,stun:100}}},
       SANTA:{cooldowns:{SKILL1:480,SKILL2:540},overrides:{SKILL1:{duration:180,dropDamage:55},SKILL2:{duration:240,freezeThreshold:145,freezeDuration:72},ULTIMATE:{rideDuration:330,rideHp:280,healAmount:80,damageMult:1.15,defenseMult:0.85,speedMult:1.10}}},
       DRAGON_KNIGHT:{cooldowns:{SKILL1:390,SKILL2:480},overrides:{SKILL1:{projectile:{damage:142,knockbackX:29}},SKILL2:{breathDuration:150,pulseInterval:10,pulseDamage:22,healRatio:0.35},ULTIMATE:{transformDuration:480}}}
     };
@@ -17481,10 +17482,10 @@ drawDragonKnightEffects=function(ctx,g){
  if(!CONFIG.JOB_ORDER.includes(ID)) CONFIG.JOB_ORDER.push(ID);
  const atk=(name,damage,startup,active,recovery,width,height,knockX,knockY,next)=>({name,damage,startup,active,recovery,ultGainAttacker:6,ultGainDefender:4,hitstun:14,blockstun:9,knockbackX:knockX,knockbackY:knockY||0,hitstop:4,shake:5,hitbox:{offsetX:22,offsetY:-112,width,height},nextNormal:next,canCancelInto:[...(next?[next]:[]),'SKILL1','SKILL2','ULTIMATE']});
  CONFIG.JOBS[ID]={id:ID,name:'세계수',engName:'WORLD TREE',tagline:'생명의 뿌리로 전장을 숲으로 바꾸는 수호자',gearSummary:'나무껍질 갑옷 · 가지 왕관 · 초록 생명석',statBars:{hp:4,speed:3,reach:4},skillSummary:{normal:'나뭇가지 베기 → 베기 → 뿌리 띄우기 → 내려찍기',skill1:'대지의 뿌리: 물결처럼 울렁이는 뿌리 파도',skill2:'잎의 폭풍: 초록 잎 연속 원거리 발사',ultimate:'세계수 강림: 배경 변화 · 광역 뿌리 · 속박 · 자연의 가호 보호막'},stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.55,dashSpeed:14.5},firstNormal:'WT_BRANCH1',attacks:{
- WT_BRANCH1:atk('WT_BRANCH1',42,5,5,10,95,46,4,0,'WT_BRANCH2'),
- WT_BRANCH2:atk('WT_BRANCH2',48,6,5,11,108,50,5,0,'WT_UPROOT'),
- WT_UPROOT:atk('WT_UPROOT',58,7,6,12,88,58,3,-8,'WT_SLAM'),
- WT_SLAM:{...atk('WT_SLAM',88,9,6,19,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
+ WT_BRANCH1:atk('WT_BRANCH1',42,5,5,12,95,46,4,0,'WT_BRANCH2'),
+ WT_BRANCH2:atk('WT_BRANCH2',48,6,5,13,108,50,5,0,'WT_UPROOT'),
+ WT_UPROOT:atk('WT_UPROOT',58,7,6,14,88,58,3,-8,'WT_SLAM'),
+ WT_SLAM:{...atk('WT_SLAM',88,9,6,21,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
  SKILL1:{name:'SKILL1',skillStyle:'WORLD_ROOT_WAVE',startup:8,active:1,recovery:20,cooldown:230,ultGainOnCast:7,damage:88,hitstun:21,blockstun:12,knockbackX:7,knockbackY:-8,hitstop:5,shake:8,hitbox:{offsetX:25,offsetY:-90,width:80,height:100}},
  SKILL2:{name:'SKILL2',skillStyle:'WORLD_LEAF_VOLLEY',startup:7,active:1,recovery:17,cooldown:190,ultGainOnCast:6,damage:26,projectile:{visualType:'WORLD_LEAF',speed:12.4,vy:0,radius:16,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.4,knockbackY:-1,hitstop:3,shake:3}},
  ULTIMATE:{name:'ULTIMATE',ultStyle:'WORLD_TREE',startup:8,active:1,recovery:20,cooldown:0,ultGainOnCast:0,damage:90,hitstun:24,blockstun:13,knockbackX:9,knockbackY:-11,hitstop:6,shake:12,hitbox:{offsetX:0,offsetY:-105,width:CONFIG.WIDTH,height:200}}
@@ -17509,7 +17510,7 @@ drawDragonKnightEffects=function(ctx,g){
      this.wtLeafVolley={timer:0,shot:0,shots:7};VFX.spawnFloatingText(this.x,this.y-164,'잎의 폭풍','#a7f3d0');AUDIO.sfxWindGust();
    }else if(type==='ULTIMATE'){
      this.ult=0;this.wtUltTimer=360;this.wtShieldHp=260;this.wtShieldMax=260;this.wtRoundBless=true;this.wtRootWarnings=[];this.wtUltWave={timer:0,hit:false};
-     this.wtRootWarnings=[];for(let i=0;i<9;i++){this.wtRootWarnings.push({x:CONFIG.STAGE_LEFT+95+i*(CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT-190)/8,delay:62+i*7,erupt:0,hit:false});}
+     this.wtRootWarnings=[];for(let i=0;i<9;i++){this.wtRootWarnings.push({x:CONFIG.STAGE_LEFT+95+i*(CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT-190)/8,delay:48+i*7,erupt:0,hit:false});}
      VFX.triggerScreenFlash('#86efac',0.28);VFX.triggerShake(12);VFX.spawnFloatingText(this.x,this.y-195,'🌳 세계수 강림 · 자연의 가호','#bbf7d0');VFX.shockwaves.push({x:this.x,y:this.y-90,radius:24,maxRadius:CONFIG.WIDTH*.75,life:35,maxLife:35,color:'#4ade80'});AUDIO.sfxUltimateFlash();
    }
  };
@@ -17523,7 +17524,7 @@ drawDragonKnightEffects=function(ctx,g){
      if(w.timer>48||w.distance>=w.maxDistance)this.wtWave=null;}
    if(this.wtLeafVolley){const v=this.wtLeafVolley;v.timer++;if(v.timer>=6&&v.shot<v.shots){v.timer=0;v.shot++;const spread=(v.shot-4)*0.055;const spec={visualType:'WORLD_LEAF',speed:12.4,vy:Math.sin(spread)*12,radius:15,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.5,knockbackY:-1,hitstop:3,shake:3};const p=new Projectile(this,this.x+this.facing*35,this.y-115,this.facing,spec,true);p.vy=Math.sin(spread)*12;p.gravity=0;projectiles.push(p);for(let k=0;k<3;k++)VFX.particles.push({x:this.x+this.facing*22,y:this.y-116,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:15,maxLife:15,size:4,color:LIGHT});}if(v.shot>=v.shots)this.wtLeafVolley=null;}
    if(this.wtUltTimer>0){this.wtUltTimer--;if(this.wtUltWave){this.wtUltWave.timer++;const u=this.wtUltWave;if(!u.hit&&u.timer>=5&&opponent&&opponent.hp>0){u.hit=true;opponent.invulnTimer=0;opponent.wtBoundTimer=0;COMBAT_ENGINE.applyHit(this,opponent,{damage:105,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:16,knockbackX:18,knockbackY:-19,hitstop:10,shake:20,direction:opponent.x>=this.x?1:-1,sourceX:this.x,isHeavy:true,forceKnockback:true});VFX.spawnFloatingText(opponent.x,opponent.y-175,'세계수 대지 강타!','#bbf7d0');}if(u.timer>25)this.wtUltWave=null;}
-     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<16){root.erupt++;if(root.erupt===4&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<190&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=95;COMBAT_ENGINE.applyHit(this,opponent,{damage:48,isSkill:true,rootDuration:95,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===4){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
+     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<22){root.erupt++;if(root.erupt===8&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<85&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=95;COMBAT_ENGINE.applyHit(this,opponent,{damage:48,isSkill:true,rootDuration:95,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===8){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
      if(this.wtUltTimer%5===0){VFX.particles.push({x:this.x+(Math.random()-.5)*90,y:this.y-35-Math.random()*120,vx:(Math.random()-.5)*2,vy:-2.1-Math.random()*2,life:24,maxLife:24,size:4+Math.random()*3,color:Math.random()>.5?GREEN:LIGHT});}
      if(this.wtUltTimer===0){this.wtShieldHp=0;this.wtRootWarnings=[];this.wtUltWave=null;VFX.spawnFloatingText(this.x,this.y-160,'자연의 가호 종료','#86efac');}
    }
@@ -17570,7 +17571,7 @@ drawDragonKnightEffects=function(ctx,g){
      if(wave.timer<9){ctx.shadowBlur=0;ctx.strokeStyle='rgba(190,255,180,.9)';ctx.lineWidth=6+wave.timer;ctx.beginPath();ctx.ellipse(centerX,groundY-12,w*.58*(1+wave.timer*.045),24+wave.timer*2,0,0,Math.PI*2);ctx.stroke();}
      ctx.restore();
    }
-   for(const root of active.wtRootWarnings||[]){if(root.delay<30&&root.erupt===0){const pulse=(Math.sin((30-root.delay)*.4)+1)*.5;ctx.save();ctx.globalAlpha=.35+pulse*.4;ctx.strokeStyle='#86efac';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(root.x,ground-4,45+pulse*8,14,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(74,222,128,.12)';ctx.beginPath();ctx.ellipse(root.x,ground-4,42,13,0,0,Math.PI*2);ctx.fill();ctx.restore();}if(root.erupt>0&&root.erupt<16){const rise=Math.sin(root.erupt/16*Math.PI)*170;ctx.save();ctx.lineCap='round';ctx.shadowColor=GREEN;ctx.shadowBlur=18;ctx.strokeStyle='#6b4b2a';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(root.x,ground);ctx.bezierCurveTo(root.x-28,ground-rise*.4,root.x+30,ground-rise*.75,root.x,ground-rise);ctx.stroke();ctx.strokeStyle='#55c76b';ctx.lineWidth=9;ctx.stroke();ctx.restore();}}
+   for(const root of active.wtRootWarnings||[]){if(root.delay<35&&root.erupt===0){const pulse=(Math.sin((30-root.delay)*.4)+1)*.5;ctx.save();ctx.globalAlpha=.35+pulse*.4;ctx.strokeStyle='#86efac';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(root.x,ground-4,45+pulse*8,14,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(74,222,128,.12)';ctx.beginPath();ctx.ellipse(root.x,ground-4,42,13,0,0,Math.PI*2);ctx.fill();ctx.restore();}if(root.erupt>0&&root.erupt<22){const rise=Math.sin(root.erupt/22*Math.PI)*170;ctx.save();ctx.lineCap='round';ctx.shadowColor=GREEN;ctx.shadowBlur=18;ctx.strokeStyle='#6b4b2a';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(root.x,ground);ctx.bezierCurveTo(root.x-28,ground-rise*.4,root.x+30,ground-rise*.75,root.x,ground-rise);ctx.stroke();ctx.strokeStyle='#55c76b';ctx.lineWidth=9;ctx.stroke();ctx.restore();}}
    if(active.wtWave){const wave=active.wtWave;for(let i=0;i<wave.peaks;i++){const px=active.x+wave.facing*(wave.distance-i*68);if(px<0||px>w)continue;const phase=(wave.timer-i*4.2)*.42;const rise=Math.max(0,Math.sin(phase))*100;const dip=Math.max(0,Math.sin(phase+Math.PI))*18;ctx.save();ctx.lineCap='round';ctx.shadowColor='#5ee879';ctx.shadowBlur=15;ctx.strokeStyle='#684523';ctx.lineWidth=29;ctx.beginPath();ctx.moveTo(px-34,ground+5);ctx.quadraticCurveTo(px-12,ground-rise+dip,px,ground-rise);ctx.quadraticCurveTo(px+14,ground-rise+dip,px+36,ground+4);ctx.stroke();ctx.strokeStyle='#68db78';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#c5ffb8';ctx.lineWidth=3;ctx.stroke();for(let leaf=0;leaf<3;leaf++){const lx=px+(leaf-1)*18,ly=ground-rise-12+Math.sin(phase+leaf)*8;ctx.fillStyle='#a7f3a0';ctx.beginPath();ctx.ellipse(lx,ly,7,3,phase,0,Math.PI*2);ctx.fill();}ctx.restore();}}
  };
  // FIX: Skill 1 root wave was drawn only inside the Ultimate-only stage renderer, so it was invisible during normal play. Draw it in the foreground VFX pass instead.
