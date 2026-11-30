@@ -16213,13 +16213,15 @@ window.OD_FIREBASE_CONFIG = {
         const k = side === 'P1'
           ? {l:'KeyA',r:'KeyD',u:'KeyW',d:'KeyS',lock:'KeyX',unlock:'KeyS'}
           : {l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',lock:'KeyK',unlock:'ArrowDown'};
-        const jobs=CONFIG.JOB_ORDER, cols=4, idx=jobs.indexOf(GAME.selectedJobs[side]);
+        // 온라인 선택창의 실제 로스터는 6열이다. 기존 4열 계산 때문에
+        // 방향키 한 번에 엉뚱한 캐릭터로 이동하던 문제를 일치시킨다.
+        const jobs=CONFIG.JOB_ORDER, cols=6, rows=Math.ceil(jobs.length/cols), idx=jobs.indexOf(GAME.selectedJobs[side]);
         if (!GAME.selectLocked[side]) {
           let n=idx;
           if(INPUT.wasPressed(k.l)) n=(idx-1+jobs.length)%jobs.length;
           else if(INPUT.wasPressed(k.r)) n=(idx+1)%jobs.length;
-          else if(INPUT.wasPressed(k.u)) n=idx-cols>=0?idx-cols:Math.min(jobs.length-1,idx+cols*2);
-          else if(INPUT.wasPressed(k.d)) n=idx+cols<jobs.length?idx+cols:idx%cols;
+          else if(INPUT.wasPressed(k.u)) { const target=idx-cols; n=target>=0?target:Math.min(jobs.length-1,idx+cols*(rows-1)); }
+          else if(INPUT.wasPressed(k.d)) { const target=idx+cols; n=target<jobs.length?target:Math.min(jobs.length-1,idx%cols); }
           if(n!==idx){GAME.selectedJobs[side]=jobs[n];GAME.randomPick[side]=false;AUDIO.sfxSelectMove();}
           if(INPUT.wasPressed(k.lock)){GAME.selectLocked[side]=true;AUDIO.sfxSelectLock();}
         } else if(INPUT.wasPressed(k.unlock)){GAME.selectLocked[side]=false;AUDIO.sfxSelectMove();}
@@ -16248,16 +16250,18 @@ window.OD_FIREBASE_CONFIG = {
         const randX2 = side === 'P1' ? 352 : 1240;
         if (!locked && mx >= randX1 && mx <= randX2 && my >= 606 && my <= 632) {
           const pool = CONFIG.JOB_ORDER;
-          GAME.selectedJobs[side] = pool[Math.floor(_origRandom() * pool.length)];
-          GAME.randomPick[side] = true;
+          // 랜덤은 물음표/숨김 캐릭터가 아니라 실제 플레이 가능한 직업 중 하나를 선택한다.
+          const randomIndex = Math.floor(_origRandom() * pool.length);
+          GAME.selectedJobs[side] = pool[randomIndex];
+          GAME.randomPick[side] = false; // 실제 랜덤 선택 캐릭터와 스킬을 선택창에 표시
           AUDIO.sfxSelectMove();
           this.syncCharSelectState();
           return;
         }
 
-        // Center 4-column character grid (x: 382..898, y: 94..636)
-        const gx = 382, gy = 94, gw = 516, gh = 542;
-        const cols = 4, gap = 7, pad = 12;
+        // 온라인 선택 UI의 로스터와 동일한 6열/좌표를 사용한다.
+        const gx = 220, gy = 398, gw = 840, gh = 248;
+        const cols = 6, gap = 7, pad = 10;
         const cellW = (gw - pad * 2 - gap * (cols - 1)) / cols;
         const rows = Math.ceil(CONFIG.JOB_ORDER.length / cols);
         const cellH = (gh - pad * 2 - gap * (rows - 1)) / rows;
@@ -17157,7 +17161,7 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
  Fighter.prototype.startAttack=function(type,ps){
   if(this.jobId==='PUPPETEER'&&type==='ULTIMATE'&&this.pupGiantTimer<=0){
    if(this.ult<CONFIG.MAX_ULT)return;
-   this.ult=0;this.pupGiantTimer=540;this.pupGiantHp=620;this.pupGiantSkill1Timer=0;this.pupGiantSkill2Timer=0;this.pupBombBarrage=0;this.pupGiantBombs=[];this.pupDollMarker=null;this.pupGiantCombo=0;
+   this.ult=0;this.pupGiantTimer=540;this.pupGiantHp=480;this.pupGiantSkill1Timer=0;this.pupGiantSkill2Timer=0;this.pupBombBarrage=0;this.pupGiantBombs=[];this.pupDollMarker=null;this.pupGiantCombo=0;
    this.state='IDLE';this.attackType=null;this.stateTimer=0;this.vx=0;this.vy=0;this.invulnTimer=0;this.pupGiant=true;
    VFX.triggerScreenFlash('#a855f7',.65);VFX.triggerShake(22);VFX.shockwaves.push({x:this.x,y:CONFIG.GROUND_Y-10,radius:12,maxRadius:290,life:32,maxLife:32,color:C});VFX.shockwaves.push({x:this.x,y:CONFIG.GROUND_Y-120,radius:8,maxRadius:170,life:24,maxLife:24,color:G});VFX.spawnHitSparks(this.x,this.y-100,G,48,1.8);VFX.spawnDust(this.x,CONFIG.GROUND_Y,1);VFX.spawnFloatingText(this.x,this.y-250,'인형과 합체!!','#f5d0fe');AUDIO.sfxUltimateFlash();return;
   }
@@ -17432,5 +17436,22 @@ drawDragonKnightEffects=function(ctx,g){
  }
  ctx.restore();}
  ctx.restore();};
+})();
+</script>
+
+<script>
+// === PUPPETEER: slightly longer pause after completing the 3-hit normal combo ===
+(function(){
+ const update0=Fighter.prototype.update;
+ Fighter.prototype.update=function(enemy,ps,canControl){
+  const wasPuppet=this.jobId==='PUPPETEER';
+  const endedThird=wasPuppet && this.state==='ATTACK' && this.attackType==='PUP_SLAM';
+  const r=update0.call(this,enemy,ps,canControl);
+  if(endedThird && this.state!=='ATTACK' && !this.attackType){
+   // 20 frames (~0.33s) pause before the next 3-hit cycle; combo links remain unchanged.
+   this.normalChainCooldown=Math.max(this.normalChainCooldown||0,20);
+  }
+  return r;
+ };
 })();
 </script>
