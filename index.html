@@ -13292,6 +13292,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
       },
 
       startMatch() {
+        this.profileResultRecorded = false;
         this.createFighters();
         this.roundScores = { P1: 0, P2: 0 };
         if (this.battleType === 'SWITCH') {
@@ -13836,7 +13837,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
           if (this.phaseTimer <= 0) {
             if ((this.battleType === 'SWITCH' ? this.roundScores.P1 : this.p1.roundsWon) >= CONFIG.ROUNDS_TO_WIN || (this.battleType === 'SWITCH' ? this.roundScores.P2 : this.p2.roundsWon) >= CONFIG.ROUNDS_TO_WIN) {
               this.phase = 'MATCH_OVER';
-              const p1Won = this.battleType === 'SWITCH' ? this.roundScores.P1 > this.roundScores.P2 : this.p1.roundsWon > this.p2.roundsWon;
+                    const p1Won = this.battleType === 'SWITCH' ? this.roundScores.P1 > this.roundScores.P2 : this.p1.roundsWon > this.p2.roundsWon;
               const winnerName = p1Won
                 ? `1P (${this.p1.job.name})`
                 : (this.mode === 'PVE' ? `2P AI (${this.p2.job.name})` : `2P (${this.p2.job.name})`);
@@ -17282,6 +17283,50 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
 })();
 </script>
 \n
+
+<style>
+#friendsModal{position:fixed;inset:0;z-index:9400;background:#020617d9;display:none;align-items:center;justify-content:center;padding:14px}#friendsModal.show{display:flex}
+.sf-modal{width:min(560px,96vw);max-height:85vh;overflow:auto;background:#0f172a;border:1px solid #475569;border-radius:16px;padding:18px;color:white;box-shadow:0 25px 70px #000b}
+.sf-modal h2{font-size:20px;font-weight:900}.sf-modal button{cursor:pointer;border-radius:8px;padding:7px 11px;font-weight:800;background:#1e293b;border:1px solid #475569;color:#f8fafc}
+.sf-modal input{background:#020617;border:1px solid #475569;border-radius:8px;padding:9px;color:white;min-width:0}
+#friendList{display:grid;gap:7px;margin:10px 0}.friendrow{padding:9px;background:#0b1428;border:1px solid #334155;border-radius:9px;color:#e2e8f0}
+#sfQuickMain{position:fixed!important;top:14px!important;left:14px!important;z-index:99999!important;background:#172554;border:2px solid #60a5fa;color:white;border-radius:11px;padding:11px 15px;font-weight:900;box-shadow:0 5px 20px #0008;display:none;cursor:pointer}
+body.sf-charselect #sfQuickMain{display:block!important}
+</style>
+<button id="sfFriendsBtn" style="position:fixed;top:14px;right:14px;z-index:9300;display:none;background:#064e3b;border:1px solid #34d399;color:white;padding:9px 12px;border-radius:10px;font-weight:900">👥 친구</button>
+<button id="sfQuickMain">← 메인 메뉴</button>
+<div id="friendsModal"><div class="sf-modal" style="width:min(600px,96vw)"><div style="display:flex;justify-content:space-between;align-items:center"><h2>👥 친구 추가</h2><button id="friendsClose">닫기 ✕</button></div><div class="sf-stat" style="margin:10px 0">내 친구 코드: <b id="myFriendCode">불러오는 중...</b> <button id="copyFriendCode">복사</button></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="friendCodeInput" placeholder="친구 코드 입력" style="flex:1"><button id="addFriendBtn">친구 추가</button></div><div id="friendStatus" style="margin:7px 0;color:#fbbf24"></div><h3 style="margin-top:12px;font-weight:900">친구 목록</h3><div id="friendList"></div></div></div>
+<script>
+(function(){
+ const $=id=>document.getElementById(id), friendsModal=$('friendsModal');
+ const quick=$('sfQuickMain');
+ // Put the button directly under body so it is not clipped by the canvas wrapper.
+ document.body.appendChild(quick);
+ quick.addEventListener('click',async e=>{
+   e.preventDefault();e.stopPropagation();
+   try{if(window.NET&&NET.active)await NET.leaveRoom(false)}catch(err){console.warn('room leave failed',err)}
+   const modal=$('onlineModal');if(modal)modal.hidden=true;
+   document.body.classList.remove('online-ui-active','sf-charselect');
+   if(window.GAME){GAME.mode='PVP';GAME.showMainMenu();}
+ });
+ function visibility(){document.body.classList.toggle('sf-charselect',!!(window.GAME&&GAME.phase==='CHAR_SELECT'));}
+ visibility();setInterval(visibility,100);
+ $('sfFriendsBtn').onclick=()=>friendsModal.classList.add('show');
+ $('friendsClose').onclick=()=>friendsModal.classList.remove('show');
+ friendsModal.addEventListener('click',e=>{if(e.target===friendsModal)friendsModal.classList.remove('show')});
+ let db=null,uid=null,friendCode='',friendData={};
+ const status=m=>{$('friendStatus').textContent=m};
+ function makeCode(){return Math.random().toString(36).slice(2,6).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();}
+ function path(p){return db.ref(p)}
+ function lookup(code){return path('friendCodes').orderByValue().equalTo(code).limitToFirst(1).once('value').then(s=>{let found=null;s.forEach(x=>found=x.key);return found;});}
+ function render(){const list=$('friendList');list.innerHTML='';Object.entries(friendData).forEach(([fid,f])=>{const row=document.createElement('div');row.className='friendrow';row.textContent=f.name||'플레이어';list.appendChild(row)});if(!Object.keys(friendData).length)list.textContent='아직 친구가 없습니다.'}
+ $('copyFriendCode').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(friendCode).then(()=>status('코드 복사 완료!')).catch(()=>status('복사 실패: 코드를 직접 선택해 복사해 주세요.'));};
+ $('addFriendBtn').onclick=async()=>{const code=$('friendCodeInput').value.trim().toUpperCase();if(!code||code===friendCode){status('올바른 친구 코드를 입력해 주세요.');return;}status('친구 코드 확인 중...');try{const other=await lookup(code);if(!other){status('친구 코드를 찾지 못했습니다.');return;}if(other===uid){status('자기 자신은 추가할 수 없습니다.');return;}const snap=await path('userProfiles/'+other).once('value'),op=snap.val()||{},myname=window.OD.auth.label(window.OD.auth.current());await path('friends/'+uid+'/'+other).set({uid:other,name:op.name||'플레이어',addedAt:firebase.database.ServerValue.TIMESTAMP});await path('friends/'+other+'/'+uid).set({uid:uid,name:myname,addedAt:firebase.database.ServerValue.TIMESTAMP});$('friendCodeInput').value='';status('친구 추가 완료!');}catch(e){console.error(e);status('친구 추가 실패: Firebase 규칙/연결을 확인하세요.')}};
+ function init(user){uid=user.uid;db=firebase.database();$('sfFriendsBtn').style.display='block';const name=window.OD.auth.label(user);const prof=path('userProfiles/'+uid);prof.once('value').then(s=>{const v=s.val()||{};friendCode=v.friendCode||makeCode();prof.update({name,friendCode});path('friendCodes/'+uid).set(friendCode);$('myFriendCode').textContent=friendCode;}).catch(()=>status('친구 코드 저장 실패: Firebase 규칙을 확인하세요.'));path('friends/'+uid).on('value',s=>{friendData=s.val()||{};render()});}
+ function logout(){uid=null;db=null;friendCode='';friendData={};$('sfFriendsBtn').style.display='none';$('friendList').textContent='';$('myFriendCode').textContent='로그인 필요';}
+ if(window.firebase&&firebase.auth&&window.OD&&OD.auth)firebase.auth().onAuthStateChanged(user=>user?init(user):logout());
+})();
+</script>
 </body>
 </html>
 
