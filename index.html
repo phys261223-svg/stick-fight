@@ -17527,13 +17527,13 @@ drawDragonKnightEffects=function(ctx,g){
  if(!CONFIG.JOB_ORDER.includes(ID)) CONFIG.JOB_ORDER.push(ID);
  const atk=(name,damage,startup,active,recovery,width,height,knockX,knockY,next)=>({name,damage,startup,active,recovery,ultGainAttacker:6,ultGainDefender:4,hitstun:14,blockstun:9,knockbackX:knockX,knockbackY:knockY||0,hitstop:4,shake:5,hitbox:{offsetX:22,offsetY:-112,width,height},nextNormal:next,canCancelInto:[...(next?[next]:[]),'SKILL1','SKILL2','ULTIMATE']});
  CONFIG.JOBS[ID]={id:ID,name:'세계수',engName:'WORLD TREE',tagline:'생명의 뿌리로 전장을 숲으로 바꾸는 수호자',gearSummary:'나무껍질 갑옷 · 가지 왕관 · 초록 생명석',statBars:{hp:4,speed:3,reach:4},skillSummary:{normal:'나뭇가지 베기 → 베기 → 뿌리 띄우기 → 내려찍기',skill1:'대지의 뿌리: 물결처럼 울렁이는 뿌리 파도',skill2:'잎의 폭풍: 초록 잎 연속 원거리 발사',ultimate:'세계수 강림: 배경 변화 · 광역 뿌리 · 속박 · 자연의 가호 보호막'},stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.55,dashSpeed:14.5},firstNormal:'WT_BRANCH1',attacks:{
- WT_BRANCH1:atk('WT_BRANCH1',42,5,5,12,95,46,4,0,'WT_BRANCH2'),
- WT_BRANCH2:atk('WT_BRANCH2',48,6,5,13,108,50,5,0,'WT_UPROOT'),
- WT_UPROOT:atk('WT_UPROOT',58,7,6,14,88,58,3,-8,'WT_SLAM'),
- WT_SLAM:{...atk('WT_SLAM',88,9,6,21,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
- SKILL1:{name:'SKILL1',skillStyle:'WORLD_ROOT_WAVE',startup:8,active:1,recovery:20,cooldown:230,ultGainOnCast:7,damage:88,hitstun:21,blockstun:12,knockbackX:7,knockbackY:-8,hitstop:5,shake:8,hitbox:{offsetX:25,offsetY:-90,width:80,height:100}},
- SKILL2:{name:'SKILL2',skillStyle:'WORLD_LEAF_VOLLEY',startup:7,active:1,recovery:17,cooldown:190,ultGainOnCast:6,damage:26,projectile:{visualType:'WORLD_LEAF',speed:12.4,vy:0,radius:16,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.4,knockbackY:-1,hitstop:3,shake:3}},
- ULTIMATE:{name:'ULTIMATE',ultStyle:'WORLD_TREE',startup:8,active:1,recovery:20,cooldown:0,ultGainOnCast:0,damage:90,hitstun:24,blockstun:13,knockbackX:9,knockbackY:-11,hitstop:6,shake:12,hitbox:{offsetX:0,offsetY:-105,width:CONFIG.WIDTH,height:200}}
+ WT_BRANCH1:atk('WT_BRANCH1',35,5,5,12,95,46,4,0,'WT_BRANCH2'),
+ WT_BRANCH2:atk('WT_BRANCH2',40,6,5,13,108,50,5,0,'WT_UPROOT'),
+ WT_UPROOT:atk('WT_UPROOT',48,7,6,14,88,58,3,-8,'WT_SLAM'),
+ WT_SLAM:{...atk('WT_SLAM',70,9,6,21,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
+ SKILL1:{name:'SKILL1',skillStyle:'WORLD_ROOT_WAVE',startup:8,active:1,recovery:24,cooldown:300,ultGainOnCast:6,damage:65,hitstun:21,blockstun:12,knockbackX:7,knockbackY:-8,hitstop:5,shake:8,hitbox:{offsetX:25,offsetY:-90,width:80,height:100}},
+ SKILL2:{name:'SKILL2',skillStyle:'WORLD_LEAF_VOLLEY',startup:7,active:1,recovery:22,cooldown:250,ultGainOnCast:5,damage:18,projectile:{visualType:'WORLD_LEAF',speed:11.6,vy:0,radius:15,damage:18,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.4,knockbackY:-1,hitstop:3,shake:3}},
+ ULTIMATE:{name:'ULTIMATE',ultStyle:'WORLD_TREE',startup:8,active:1,recovery:20,cooldown:0,ultGainOnCast:0,damage:75,hitstun:24,blockstun:13,knockbackX:9,knockbackY:-11,hitstop:6,shake:12,hitbox:{offsetX:0,offsetY:-105,width:CONFIG.WIDTH,height:200}}
  }};
  const start0=Fighter.prototype.startAttack, update0=Fighter.prototype.update;
  const resetRound0=Fighter.prototype.resetForRound;
@@ -17554,7 +17554,7 @@ drawDragonKnightEffects=function(ctx,g){
      this.cooldowns.SKILL2=this.attacks.SKILL2.cooldown;this.gainUlt(6);
      this.wtLeafVolley={timer:0,shot:0,shots:7};VFX.spawnFloatingText(this.x,this.y-164,'잎의 폭풍','#a7f3d0');AUDIO.sfxWindGust();
    }else if(type==='ULTIMATE'){
-     this.ult=0;this.wtUltTimer=360;this.wtShieldHp=260;this.wtShieldMax=260;this.wtRoundBless=true;this.wtRootWarnings=[];this.wtUltWave={timer:0,hit:false};
+     this.ult=0;this.wtUltTimer=360;this.wtShieldHp=180;this.wtShieldMax=180;this.wtRoundBless=true;this.wtRootWarnings=[];this.wtUltWave={timer:0,hit:false};
      this.wtRootWarnings=[];for(let i=0;i<9;i++){this.wtRootWarnings.push({x:CONFIG.STAGE_LEFT+95+i*(CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT-190)/8,delay:48+i*7,erupt:0,hit:false});}
      VFX.triggerScreenFlash('#86efac',0.28);VFX.triggerShake(12);VFX.spawnFloatingText(this.x,this.y-195,'🌳 세계수 강림 · 자연의 가호','#bbf7d0');VFX.shockwaves.push({x:this.x,y:this.y-90,radius:24,maxRadius:CONFIG.WIDTH*.75,life:35,maxLife:35,color:'#4ade80'});AUDIO.sfxUltimateFlash();
    }
@@ -17565,11 +17565,11 @@ drawDragonKnightEffects=function(ctx,g){
    if(opponent&&opponent.wtBoundTimer>0)opponent.wtBoundTimer--;
    if(this.wtWave){const w=this.wtWave;w.timer++;w.distance=Math.min(w.maxDistance,w.timer*17.5);
      // Each root segment visibly rises, falls, then the next segment surges forward like a traveling ground wave.
-     if(opponent&&opponent.hp>0&&!w.hit&&Math.abs(opponent.x-(this.x+w.facing*w.distance))<138&&Math.abs(opponent.y-(CONFIG.GROUND_Y-85))<220&&opponent.invulnTimer<=0){w.hit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:88,isSkill:true,ultGainAttacker:7,ultGainDefender:5,hitstun:22,blockstun:12,knockbackX:7,knockbackY:-9,hitstop:5,shake:8,direction:w.facing,sourceX:this.x+w.facing*w.distance,isHeavy:true,rootDuration:0});}
+     if(opponent&&opponent.hp>0&&!w.hit&&Math.abs(opponent.x-(this.x+w.facing*w.distance))<138&&Math.abs(opponent.y-(CONFIG.GROUND_Y-85))<220&&opponent.invulnTimer<=0){w.hit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:65,isSkill:true,ultGainAttacker:6,ultGainDefender:4,hitstun:22,blockstun:12,knockbackX:7,knockbackY:-9,hitstop:5,shake:8,direction:w.facing,sourceX:this.x+w.facing*w.distance,isHeavy:true,rootDuration:0});}
      if(w.timer>48||w.distance>=w.maxDistance)this.wtWave=null;}
-   if(this.wtLeafVolley){const v=this.wtLeafVolley;v.timer++;if(v.timer>=6&&v.shot<v.shots){v.timer=0;v.shot++;const spread=(v.shot-4)*0.055;const spec={visualType:'WORLD_LEAF',speed:12.4,vy:Math.sin(spread)*12,radius:15,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.5,knockbackY:-1,hitstop:3,shake:3};const p=new Projectile(this,this.x+this.facing*35,this.y-115,this.facing,spec,true);p.vy=Math.sin(spread)*12;p.gravity=0;projectiles.push(p);for(let k=0;k<3;k++)VFX.particles.push({x:this.x+this.facing*22,y:this.y-116,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:15,maxLife:15,size:4,color:LIGHT});}if(v.shot>=v.shots)this.wtLeafVolley=null;}
-   if(this.wtUltTimer>0){this.wtUltTimer--;if(this.wtUltWave){this.wtUltWave.timer++;const u=this.wtUltWave;if(!u.hit&&u.timer>=5&&opponent&&opponent.hp>0){u.hit=true;opponent.invulnTimer=0;opponent.wtBoundTimer=0;COMBAT_ENGINE.applyHit(this,opponent,{damage:105,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:16,knockbackX:18,knockbackY:-19,hitstop:10,shake:20,direction:opponent.x>=this.x?1:-1,sourceX:this.x,isHeavy:true,forceKnockback:true});VFX.spawnFloatingText(opponent.x,opponent.y-175,'세계수 대지 강타!','#bbf7d0');}if(u.timer>25)this.wtUltWave=null;}
-     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<22){root.erupt++;if(root.erupt===8&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<85&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=95;COMBAT_ENGINE.applyHit(this,opponent,{damage:48,isSkill:true,rootDuration:95,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===8){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
+   if(this.wtLeafVolley){const v=this.wtLeafVolley;v.timer++;if(v.timer>=6&&v.shot<v.shots){v.timer=0;v.shot++;const spread=(v.shot-4)*0.055;const spec={visualType:'WORLD_LEAF',speed:11.6,vy:Math.sin(spread)*11,radius:14,damage:18,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.5,knockbackY:-1,hitstop:3,shake:3};const p=new Projectile(this,this.x+this.facing*35,this.y-115,this.facing,spec,true);p.vy=Math.sin(spread)*12;p.gravity=0;projectiles.push(p);for(let k=0;k<3;k++)VFX.particles.push({x:this.x+this.facing*22,y:this.y-116,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:15,maxLife:15,size:4,color:LIGHT});}if(v.shot>=v.shots)this.wtLeafVolley=null;}
+   if(this.wtUltTimer>0){this.wtUltTimer--;if(this.wtUltWave){this.wtUltWave.timer++;const u=this.wtUltWave;if(!u.hit&&u.timer>=5&&opponent&&opponent.hp>0){u.hit=true;opponent.invulnTimer=0;opponent.wtBoundTimer=0;COMBAT_ENGINE.applyHit(this,opponent,{damage:80,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:16,knockbackX:18,knockbackY:-19,hitstop:10,shake:20,direction:opponent.x>=this.x?1:-1,sourceX:this.x,isHeavy:true,forceKnockback:true});VFX.spawnFloatingText(opponent.x,opponent.y-175,'세계수 대지 강타!','#bbf7d0');}if(u.timer>25)this.wtUltWave=null;}
+     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<22){root.erupt++;if(root.erupt===8&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<85&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=70;COMBAT_ENGINE.applyHit(this,opponent,{damage:35,isSkill:true,rootDuration:70,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===8){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
      if(this.wtUltTimer%5===0){VFX.particles.push({x:this.x+(Math.random()-.5)*90,y:this.y-35-Math.random()*120,vx:(Math.random()-.5)*2,vy:-2.1-Math.random()*2,life:24,maxLife:24,size:4+Math.random()*3,color:Math.random()>.5?GREEN:LIGHT});}
      if(this.wtUltTimer===0){this.wtShieldHp=0;this.wtRootWarnings=[];this.wtUltWave=null;VFX.spawnFloatingText(this.x,this.y-160,'자연의 가호 종료','#86efac');}
    }
@@ -17585,7 +17585,7 @@ drawDragonKnightEffects=function(ctx,g){
      if(absorbed>=raw)return {connected:true,guarded:true};
      info={...info,damage:raw-absorbed};
    }
-   if(defender&&defender.jobId===ID&&defender.wtRoundBless)info={...info,damage:Math.round((info.damage||0)*.72)};
+   if(defender&&defender.jobId===ID&&defender.wtRoundBless)info={...info,damage:Math.round((info.damage||0)*.80)};
    return hit0.call(this,attacker,defender,info);
  };
  // A dramatic World Tree arena replaces the normal stage only while its ultimate is active.
