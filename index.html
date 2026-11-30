@@ -8227,17 +8227,17 @@ window.OD_FIREBASE_CONFIG = {
         const bg=ctx.createLinearGradient(0,0,1280,720);bg.addColorStop(0,'#071329');bg.addColorStop(.5,'#1b2d52');bg.addColorStop(1,'#030712');ctx.fillStyle=bg;ctx.fillRect(0,0,1280,720);
         const glow=ctx.createRadialGradient(420,260,8,420,260,520);glow.addColorStop(0,'rgba(56,189,248,.28)');glow.addColorStop(1,'rgba(56,189,248,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,1280,720);
         for(let i=0;i<48;i++){const px=(i*173+performance.now()*.018)%1280,py=(i*97)%720;ctx.fillStyle=`rgba(186,230,253,${.12+(i%4)*.05})`;ctx.fillRect(px,py,2,2);}
-        const j1=CONFIG.JOBS[game.selectedJobs.P1]||CONFIG.JOBS.STICKMAN,j2=CONFIG.JOBS[game.selectedJobs.P2]||CONFIG.JOBS.STICKMAN;
+        const j1=CONFIG.JOBS[game.selectedJobs.P1]||CONFIG.JOBS.STICKMAN,j2=CONFIG.JOBS[game.selectedJobs.P2]||CONFIG.JOBS.STICKMAN,rand1=!!game.randomPick?.P1,rand2=!!game.randomPick?.P2;
         // P1/P2 large character previews: P2 preview is deliberately visible on the right.
-        ctx.save();ctx.translate(340,338);ctx.scale(1.55,1.55);this.drawStickmanPose(ctx,{jobId:game.selectedJobs.P1,x:0,y:0,facing:1,state:'IDLE',attackType:null,stateTimer:0,animTick:performance.now()*.06,accentColor:'#fb7185',glowColor:'#fb7185',headbandNodes:[],awakenTimer:0,shieldHp:0,beltRank:0});ctx.restore();
-        ctx.save();ctx.translate(940,338);ctx.scale(1.48,1.48);this.drawStickmanPose(ctx,{jobId:game.selectedJobs.P2,x:0,y:0,facing:-1,state:'IDLE',attackType:null,stateTimer:0,animTick:performance.now()*.06+8,accentColor:'#38bdf8',glowColor:'#38bdf8',headbandNodes:[],awakenTimer:0,shieldHp:0,beltRank:0});ctx.restore();
-        ctx.textAlign='left';ctx.font='900 42px Orbitron,"Noto Sans KR",sans-serif';ctx.fillStyle='#f8fafc';ctx.shadowColor='#38bdf8';ctx.shadowBlur=18;ctx.fillText(j1.name.toUpperCase(),60,110);ctx.shadowBlur=0;ctx.font='800 18px "Noto Sans KR",sans-serif';ctx.fillStyle='#7dd3fc';ctx.fillText(j1.engName||j1.name,62,140);ctx.font='700 15px "Noto Sans KR",sans-serif';ctx.fillStyle='#cbd5e1';ctx.fillText(j1.tagline||'전투 스타일',62,166);
-        ctx.textAlign='right';ctx.font='900 38px Orbitron,"Noto Sans KR",sans-serif';ctx.fillStyle='#f8fafc';ctx.shadowColor='#38bdf8';ctx.shadowBlur=18;ctx.fillText(j2.name.toUpperCase(),1220,110);ctx.shadowBlur=0;ctx.font='800 18px "Noto Sans KR",sans-serif';ctx.fillStyle='#7dd3fc';ctx.fillText(j2.engName||j2.name,1218,140);ctx.font='700 15px "Noto Sans KR",sans-serif';ctx.fillStyle='#cbd5e1';ctx.fillText(j2.tagline||'전투 스타일',1218,166);
+        ctx.save();ctx.translate(340,338);ctx.scale(1.55,1.55);if(rand1){ctx.fillStyle='#fb7185';ctx.font='900 76px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('?',0,18);}else this.drawStickmanPose(ctx,{jobId:game.selectedJobs.P1,x:0,y:0,facing:1,state:'IDLE',attackType:null,stateTimer:0,animTick:performance.now()*.06,accentColor:'#fb7185',glowColor:'#fb7185',headbandNodes:[],awakenTimer:0,shieldHp:0,beltRank:0});ctx.restore();
+        ctx.save();ctx.translate(940,338);ctx.scale(1.48,1.48);if(rand2){ctx.fillStyle='#38bdf8';ctx.font='900 76px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('?',0,18);}else this.drawStickmanPose(ctx,{jobId:game.selectedJobs.P2,x:0,y:0,facing:-1,state:'IDLE',attackType:null,stateTimer:0,animTick:performance.now()*.06+8,accentColor:'#38bdf8',glowColor:'#38bdf8',headbandNodes:[],awakenTimer:0,shieldHp:0,beltRank:0});ctx.restore();
+        ctx.textAlign='left';ctx.font='900 42px Orbitron,"Noto Sans KR",sans-serif';ctx.fillStyle='#f8fafc';ctx.shadowColor='#38bdf8';ctx.shadowBlur=18;ctx.fillText(rand1?'???':j1.name.toUpperCase(),60,110);ctx.shadowBlur=0;ctx.font='800 18px "Noto Sans KR",sans-serif';ctx.fillStyle='#7dd3fc';ctx.fillText(rand1?'랜덤 픽':(j1.engName||j1.name),62,140);ctx.font='700 15px "Noto Sans KR",sans-serif';ctx.fillStyle='#cbd5e1';ctx.fillText(rand1?'게임 시작 후 캐릭터 공개':(j1.tagline||'전투 스타일'),62,166);
+        ctx.textAlign='right';ctx.font='900 38px Orbitron,"Noto Sans KR",sans-serif';ctx.fillStyle='#f8fafc';ctx.shadowColor='#38bdf8';ctx.shadowBlur=18;ctx.fillText(rand2?'???':j2.name.toUpperCase(),1220,110);ctx.shadowBlur=0;ctx.font='800 18px "Noto Sans KR",sans-serif';ctx.fillStyle='#7dd3fc';ctx.fillText(rand2?'랜덤 픽':(j2.engName||j2.name),1218,140);ctx.font='700 15px "Noto Sans KR",sans-serif';ctx.fillStyle='#cbd5e1';ctx.fillText(rand2?'게임 시작 후 캐릭터 공개':(j2.tagline||'전투 스타일'),1218,166);
         const badge=(x,w,label,name,color,ready)=>{ctx.fillStyle='rgba(2,6,23,.84)';ctx.beginPath();ctx.roundRect(x,188,w,48,10);ctx.fill();ctx.strokeStyle=ready?'#4ade80':color;ctx.lineWidth=2;ctx.stroke();ctx.textAlign='left';ctx.font='900 12px Orbitron,sans-serif';ctx.fillStyle=color;ctx.fillText(label,x+12,206);ctx.font='800 16px "Noto Sans KR",sans-serif';ctx.fillStyle='#f8fafc';ctx.fillText(name,x+12,227);ctx.textAlign='right';ctx.font='900 12px sans-serif';ctx.fillStyle=ready?'#4ade80':'#94a3b8';ctx.fillText(ready?'READY':'SELECT',x+w-12,207);};
-        badge(60,230,'PLAYER 1',j1.name,'#fb7185',game.selectLocked.P1);badge(990,230,game.mode==='PVE'?'PLAYER 2 / CPU':'PLAYER 2',j2.name,'#38bdf8',game.selectLocked.P2);
+        badge(60,230,'PLAYER 1',rand1?'??? (랜덤 픽)':j1.name,'#fb7185',game.selectLocked.P1);badge(990,230,game.mode==='PVE'?'PLAYER 2 / CPU':'PLAYER 2',rand2?'??? (랜덤 픽)':j2.name,'#38bdf8',game.selectLocked.P2);
         // 선택된 캐릭터의 스킬 설명 패널 (캐릭터 선택 UI만 수정)
         const drawSkillPanel=(px,py,pw,ph,job,accent,side)=>{
-          const concealed=Boolean(game.randomPick&&game.randomPick[side]&&game.mode==='PVP');
+          const concealed=!!game.randomPick?.[side];
           ctx.fillStyle='rgba(2,6,23,.86)';ctx.beginPath();ctx.roundRect(px,py,pw,ph,10);ctx.fill();ctx.strokeStyle=accent;ctx.lineWidth=1.5;ctx.stroke();
           ctx.textAlign='left';ctx.font='900 12px "Noto Sans KR",sans-serif';ctx.fillStyle=accent;ctx.fillText(side+' 스킬 설명',px+12,py+18);
           const rows=[['평타',concealed?'???':job.skillSummary.normal],['기술 1',concealed?'???':job.skillSummary.skill1],['기술 2',concealed?'???':job.skillSummary.skill2],['궁극기',concealed?'???':job.skillSummary.ultimate]];
@@ -8246,18 +8246,21 @@ window.OD_FIREBASE_CONFIG = {
           });
         };
         drawSkillPanel(60,244,550,142,j1,'#fb7185','P1');drawSkillPanel(670,244,550,142,j2,'#38bdf8','P2');
+        const randomButton=(x,side,color)=>{const on=!!game.randomPick?.[side];ctx.fillStyle=on?'rgba(124,58,237,.96)':'rgba(15,23,42,.94)';ctx.strokeStyle=on?'#c4b5fd':color;ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect(x,394,150,40,10);ctx.fill();ctx.stroke();ctx.textAlign='center';ctx.font='900 15px sans-serif';ctx.fillStyle='#fff';ctx.fillText(on?'🎲 랜덤픽 선택됨':'🎲 랜덤픽',x+75,420);};randomButton(55,'P1','#fb7185');randomButton(1075,'P2','#38bdf8');
         this.drawTekkenRosterGrid(ctx,game,{x:220,y:398,w:840,h:248});ctx.globalAlpha=.72+Math.sin(performance.now()*.006)*.28;ctx.textAlign='center';ctx.font='900 16px "Noto Sans KR",sans-serif';ctx.fillStyle='#fbbf24';ctx.fillText('캐릭터 선택 후 X / K로 확정 · SPACE / ENTER로 바로 시작',640,680);ctx.restore();
       },
 
       drawTekkenRosterGrid(ctx, game, grid) {
         const {x,y,w,h}=grid,cols=6,gap=7,pad=10,cellW=(w-pad*2-gap*(cols-1))/cols,rows=Math.ceil(CONFIG.JOB_ORDER.length/cols),cellH=(h-pad*2-gap*(rows-1))/rows,tick=performance.now()*.06;
         ctx.save();ctx.fillStyle='rgba(3,8,22,.9)';ctx.beginPath();ctx.roundRect(x,y,w,h,15);ctx.fill();ctx.strokeStyle='rgba(125,211,252,.45)';ctx.lineWidth=2;ctx.stroke();
-        CONFIG.JOB_ORDER.forEach((jid,idx)=>{const job=CONFIG.JOBS[jid],col=idx%cols,row=Math.floor(idx/cols),cx=x+pad+col*(cellW+gap),cy=y+pad+row*(cellH+gap),p1=game.selectedJobs.P1===jid,p2=game.selectedJobs.P2===jid;ctx.fillStyle=p1||p2?'rgba(30,64,95,.95)':'rgba(15,23,42,.9)';ctx.beginPath();ctx.roundRect(cx,cy,cellW,cellH,7);ctx.fill();ctx.strokeStyle=p1&&p2?'#fde047':p1?'#fb7185':p2?'#38bdf8':'rgba(148,163,184,.32)';ctx.lineWidth=p1||p2?2.5:1;ctx.stroke();ctx.save();ctx.beginPath();ctx.rect(cx+2,cy+2,cellW-4,cellH-18);ctx.clip();ctx.translate(cx+cellW/2,cy+cellH-17);ctx.scale(.36,.36);this.drawStickmanPose(ctx,{jobId:jid,x:0,y:0,facing:1,state:'IDLE',attackType:null,stateTimer:0,animTick:tick+idx*5,accentColor:p1?'#fb7185':p2?'#38bdf8':'#94a3b8',glowColor:p1?'#fb7185':p2?'#38bdf8':'#94a3b8',headbandNodes:[],awakenTimer:0,shieldHp:0,beltRank:0});ctx.restore();ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillStyle=p1||p2?'#fef08a':'#e2e8f0';ctx.fillText(job.name,cx+cellW/2,cy+cellH-5);if(p1){ctx.fillStyle='#fb7185';ctx.beginPath();ctx.roundRect(cx+4,cy+4,23,14,4);ctx.fill();ctx.font='900 9px sans-serif';ctx.fillStyle='#fff';ctx.fillText('1P',cx+15.5,cy+14);}if(p2){ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.roundRect(cx+cellW-27,cy+4,23,14,4);ctx.fill();ctx.font='900 9px sans-serif';ctx.fillStyle='#082f49';ctx.fillText(game.mode==='PVE'?'AI':'2P',cx+cellW-15.5,cy+14);}});ctx.restore();
+        CONFIG.JOB_ORDER.forEach((jid,idx)=>{const job=CONFIG.JOBS[jid],col=idx%cols,row=Math.floor(idx/cols),cx=x+pad+col*(cellW+gap),cy=y+pad+row*(cellH+gap),p1=!game.randomPick?.P1&&game.selectedJobs.P1===jid,p2=!game.randomPick?.P2&&game.selectedJobs.P2===jid;ctx.fillStyle=p1||p2?'rgba(30,64,95,.95)':'rgba(15,23,42,.9)';ctx.beginPath();ctx.roundRect(cx,cy,cellW,cellH,7);ctx.fill();ctx.strokeStyle=p1&&p2?'#fde047':p1?'#fb7185':p2?'#38bdf8':'rgba(148,163,184,.32)';ctx.lineWidth=p1||p2?2.5:1;ctx.stroke();ctx.save();ctx.beginPath();ctx.rect(cx+2,cy+2,cellW-4,cellH-18);ctx.clip();ctx.translate(cx+cellW/2,cy+cellH-17);ctx.scale(.36,.36);this.drawStickmanPose(ctx,{jobId:jid,x:0,y:0,facing:1,state:'IDLE',attackType:null,stateTimer:0,animTick:tick+idx*5,accentColor:p1?'#fb7185':p2?'#38bdf8':'#94a3b8',glowColor:p1?'#fb7185':p2?'#38bdf8':'#94a3b8',headbandNodes:[],awakenTimer:0,shieldHp:0,beltRank:0});ctx.restore();
+ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillStyle=p1||p2?'#fef08a':'#e2e8f0';ctx.fillText(job.name,cx+cellW/2,cy+cellH-5);if(p1){ctx.fillStyle='#fb7185';ctx.beginPath();ctx.roundRect(cx+4,cy+4,23,14,4);ctx.fill();ctx.font='900 9px sans-serif';ctx.fillStyle='#fff';ctx.fillText('1P',cx+15.5,cy+14);}if(p2){ctx.fillStyle='#38bdf8';ctx.beginPath();ctx.roundRect(cx+cellW-27,cy+4,23,14,4);ctx.fill();ctx.font='900 9px sans-serif';ctx.fillStyle='#082f49';ctx.fillText(game.mode==='PVE'?'AI':'2P',cx+cellW-15.5,cy+14);}});
+
       },
 
       drawPlayerSelectPanel(ctx, game, cfg) {
         const { x, y, w, h, selectedJobId, locked, accent, badgeText, keyGuide } = cfg;
-        const concealedRandom = Boolean(game.randomPick && game.randomPick[cfg.side] && game.mode === 'PVP');
+        const concealedRandom = false;
         const job = CONFIG.JOBS[selectedJobId] || CONFIG.JOBS.STICKMAN;
         ctx.save();
         ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
@@ -8334,14 +8337,6 @@ window.OD_FIREBASE_CONFIG = {
           const shortDesc = sr.desc.length > 26 ? sr.desc.slice(0, 26) + '…' : sr.desc;
           ctx.fillText(shortDesc, x + 76, ry);
         });
-        // Random character button (one per player panel).
-        const randomY = y + 512;
-        ctx.fillStyle = locked ? 'rgba(71,85,105,.7)' : 'rgba(124,58,237,.88)';
-        ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(x + 16, randomY, w - 32, 26, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
-        ctx.font = '900 12px "Noto Sans KR", sans-serif';
-        ctx.fillText(locked ? '🔒 선택 확정됨' : '🎲 랜덤 캐릭터', x + w / 2, randomY + 18);
         ctx.textAlign = 'center'; ctx.font = '700 11.5px "Noto Sans KR", sans-serif';
         ctx.fillStyle = '#94a3b8'; ctx.fillText(keyGuide, x + w / 2, y + h - 12);
         ctx.restore();
@@ -11601,7 +11596,7 @@ window.OD_FIREBASE_CONFIG = {
           ctx.restore();
         }
 
-        for (const p of (typeof GAME!=='undefined'&&GAME._lowFx?VFX.particles.slice(-100):VFX.particles)) {
+        for (const p of (typeof GAME!=='undefined'&&GAME._lowFx?VFX.particles.slice(-60):VFX.particles)) {
           const alpha = p.life / p.maxLife;
           ctx.save();
           ctx.globalAlpha = alpha;
@@ -13493,11 +13488,14 @@ window.OD_FIREBASE_CONFIG = {
           if (mx >= cx && mx <= cx + cellW && my >= cy && my <= cy + cellH) {
             const targetSide = !this.selectLocked.P1 ? 'P1' : 'P2';
             this.selectedJobs[targetSide] = jid;
+            this.randomPick[targetSide] = false;
             this.selectLocked[targetSide] = false;
             AUDIO.sfxSelectMove();
           }
         });
-        if (mx >= 60 && mx <= 290 && my >= 188 && my <= 236) { this.selectLocked.P1=!this.selectLocked.P1; AUDIO.sfxSelectLock(); }
+        if (mx >= 55 && mx <= 205 && my >= 394 && my <= 434) { this.randomPick.P1=!this.randomPick.P1; this.selectLocked.P1=false; AUDIO.sfxSelectMove(); }
+        else if (mx >= 1075 && mx <= 1225 && my >= 394 && my <= 434) { this.randomPick.P2=!this.randomPick.P2; this.selectLocked.P2=false; AUDIO.sfxSelectMove(); }
+        else if (mx >= 60 && mx <= 290 && my >= 188 && my <= 236) { this.selectLocked.P1=!this.selectLocked.P1; AUDIO.sfxSelectLock(); }
         else if (mx >= 990 && mx <= 1220 && my >= 188 && my <= 236) { this.selectLocked.P2=!this.selectLocked.P2; AUDIO.sfxSelectLock(); }
         if (this.selectLocked.P1 && this.selectLocked.P2) this.finishSelection();
       },
@@ -13679,7 +13677,7 @@ window.OD_FIREBASE_CONFIG = {
           this.accumulator += delta;
           let steps = 0;
           const online = typeof NET !== 'undefined' && NET.active;
-          if (online) { this._frameCost = (this._frameCost || 16.7)*.92 + Math.max(0,delta)*.08; if(this._frameCost>23 || (this._workCost||0)>15) { this._lowFx=true; this._fxGoodFrames=0; } else if(this._frameCost<19 && (this._workCost||0)<11) { this._fxGoodFrames=(this._fxGoodFrames||0)+1; if(this._fxGoodFrames>=90)this._lowFx=false; } else this._fxGoodFrames=0; } else { this._lowFx=false; this._frameCost=16.7; this._fxGoodFrames=0; }
+          if (online) { this._frameCost = (this._frameCost || 16.7)*.92 + Math.max(0,delta)*.08; if(this._frameCost>20.5 || (this._workCost||0)>12) { this._lowFx=true; this._fxGoodFrames=0; } else if(this._frameCost<17.5 && (this._workCost||0)<9) { this._fxGoodFrames=(this._fxGoodFrames||0)+1; if(this._fxGoodFrames>=90)this._lowFx=false; } else this._fxGoodFrames=0; } else { this._lowFx=false; this._frameCost=16.7; this._fxGoodFrames=0; }
           const workStart=performance.now();
           const limit = online ? 3 : 6;
           while (this.accumulator >= this.stepMs && steps++ < limit) {
@@ -14211,6 +14209,29 @@ window.OD_FIREBASE_CONFIG = {
       this.patchFxSync();
       this.patchCanvasSelectClick();
       this.patchOnlineSelectionFlow();
+      // 랜덤픽 최종 안전장치: 선택 단계에서 추첨된 ID를 실제 전투 생성 직전 다시 고정한다.
+      if (!GAME._randomPickStartPatched) {
+        GAME._randomPickStartPatched = true;
+        const _startMatchRandomGuard = GAME.startMatch.bind(GAME);
+        GAME.startMatch = function() {
+          if (this.battleType !== 'SWITCH' && this._randomPickResolvedJobs) {
+            for (const side of ['P1','P2']) {
+              const resolved = this._randomPickResolvedJobs[side];
+              if (resolved && CONFIG.JOBS[resolved]) this.selectedJobs[side] = resolved;
+            }
+            this._randomPickResolvedJobs = null;
+          }
+          // 선택 처리 흐름을 우회한 경우에도 시작 시 랜덤픽이 남아 있으면 여기서 추첨한다.
+          for (const side of ['P1','P2']) {
+            if (this.randomPick && this.randomPick[side]) {
+              const pool = CONFIG.JOB_ORDER.filter(id=>CONFIG.JOBS[id]);
+              this.selectedJobs[side] = pool[Math.floor(_origRandom()*pool.length)] || pool[0];
+              this.randomPick[side] = false;
+            }
+          }
+          return _startMatchRandomGuard();
+        };
+      }
       this.patchOnlineKeyboardSelect();
       window.addEventListener('beforeunload', () => this.leaveRoom(true));
     },
@@ -16158,10 +16179,12 @@ window.OD_FIREBASE_CONFIG = {
       if (this._selectionFlowPatched || typeof GAME === 'undefined') return;
       this._selectionFlowPatched = true;
       const originalFinish = GAME.finishSelection.bind(GAME);
+      const resolveRandomPicks = () => { for (const side of ['P1','P2']) { if (GAME.randomPick?.[side]) { const pool=CONFIG.JOB_ORDER.filter(id=>CONFIG.JOBS[id]); const chosen=pool[Math.floor(_origRandom()*pool.length)] || pool[0]; GAME.selectedJobs[side]=chosen; if (GAME.battleType!=='SWITCH') { GAME._randomPickResolvedJobs=GAME._randomPickResolvedJobs||{}; GAME._randomPickResolvedJobs[side]=chosen; } GAME.randomPick[side]=false; } } };
       GAME.finishSelection = () => {
-        if (!this.active) return originalFinish();
+        if (!this.active) { if (GAME.selectLocked.P1 && GAME.selectLocked.P2) resolveRandomPicks(); return originalFinish(); }
         if (this.role !== 'HOST') return; // Guest waits for the host's START_MATCH packet.
         if (!GAME.selectLocked.P1 || !GAME.selectLocked.P2) return;
+        resolveRandomPicks();
         const beforePhase = GAME.phase;
         originalFinish();
         if (GAME.phase === 'CHAR_SELECT') {
@@ -16235,29 +16258,22 @@ window.OD_FIREBASE_CONFIG = {
       if (!canvas) return;
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (!this.active || typeof GAME === 'undefined' || GAME.phase !== 'CHAR_SELECT') return;
-        e.stopImmediatePropagation();
-
+        if (typeof GAME === 'undefined' || GAME.phase !== 'CHAR_SELECT') return;
         const rect = canvas.getBoundingClientRect();
         const mx = ((e.clientX - rect.left) / rect.width) * CONFIG.WIDTH;
         const my = ((e.clientY - rect.top) / rect.height) * CONFIG.HEIGHT;
 
-        const side = this.role === 'HOST' ? 'P1' : 'P2';
-        const locked = GAME.selectLocked[side];
-
-        // Random button check (P1: x 40..352, P2: x 928..1240, y 606..632)
-        const randX1 = side === 'P1' ? 40 : 928;
-        const randX2 = side === 'P1' ? 352 : 1240;
-        if (!locked && mx >= randX1 && mx <= randX2 && my >= 606 && my <= 632) {
-          const pool = CONFIG.JOB_ORDER;
-          // 랜덤은 물음표/숨김 캐릭터가 아니라 실제 플레이 가능한 직업 중 하나를 선택한다.
-          const randomIndex = Math.floor(_origRandom() * pool.length);
-          GAME.selectedJobs[side] = pool[randomIndex];
-          GAME.randomPick[side] = false; // 실제 랜덤 선택 캐릭터와 스킬을 선택창에 표시
-          AUDIO.sfxSelectMove();
-          this.syncCharSelectState();
+        // Offline/local selection also supports concealed random picks.
+        if (!this.active) {
+          const side = mx >= 928 ? 'P2' : 'P1';
+          const x1 = side === 'P1' ? 40 : 928, x2 = side === 'P1' ? 352 : 1240;
           return;
         }
+        if (GAME.phase !== 'CHAR_SELECT') return;
+        e.stopImmediatePropagation();
+        const side = this.role === 'HOST' ? 'P1' : 'P2';
+        const locked = GAME.selectLocked[side];
+        if (my >= 394 && my <= 434 && ((side==='P1' && mx>=55 && mx<=205)||(side==='P2' && mx>=1075 && mx<=1225))) { GAME.randomPick[side]=!GAME.randomPick[side]; GAME.selectLocked[side]=false; AUDIO.sfxSelectMove(); this.syncCharSelectState(); return; }
 
         // 온라인 선택 UI의 로스터와 동일한 6열/좌표를 사용한다.
         const gx = 220, gy = 398, gw = 840, gh = 248;
@@ -16271,13 +16287,15 @@ window.OD_FIREBASE_CONFIG = {
           const row = Math.floor((my - (gy + pad)) / (cellH + gap));
           const idx = row * cols + col;
           if (idx >= 0 && idx < CONFIG.JOB_ORDER.length) {
-            if (GAME.selectedJobs[side] === CONFIG.JOB_ORDER[idx]) {
-              GAME.selectLocked[side] = !GAME.selectLocked[side];
-              AUDIO.sfxSelectLock();
-            } else if (!locked) {
-              GAME.selectedJobs[side] = CONFIG.JOB_ORDER[idx];
-              GAME.randomPick[side] = false;
-              AUDIO.sfxSelectMove();
+            {
+              if (GAME.selectedJobs[side] === CONFIG.JOB_ORDER[idx]) {
+                GAME.selectLocked[side] = !GAME.selectLocked[side];
+                AUDIO.sfxSelectLock();
+              } else if (!locked) {
+                GAME.selectedJobs[side] = CONFIG.JOB_ORDER[idx];
+                GAME.randomPick[side] = false;
+                AUDIO.sfxSelectMove();
+              }
             }
             this.syncCharSelectState();
           }
@@ -16827,7 +16845,7 @@ const anglerFx0=drawDragonKnightEffects;drawDragonKnightEffects=function(ctx,g){
 (function(){
  const palette={FIREBALL:['#38bdf8','energy'],CRESCENT:['#fb7185','blade'],KUNAI:['#a78bfa','metal'],SHURIKEN:['#a78bfa','metal'],TKD_KI_WAVE:['#60a5fa','energy'],TORNADO:['#86efac','wind'],WIND_GUST:['#a7f3d0','wind'],PIRATE_BULLET:['#fbbf24','shot'],BASKETBALL:['#fb923c','metal'],AI_MISSILE:['#fb923c','shot'],AI_RING:['#22d3ee','energy'],ANGLER_BOBBER:['#38bdf8','water'],ASTRO_PULSE:['#c084fc','energy'],DRAGON_FIRE:['#f97316','fire'],DRAGON_SPEAR:['#fbbf24','blade'],F1_TIRE:['#f97316','shot'],GAMBLE_CARD:['#f0abfc','metal'],GAMBLE_CASH:['#86efac','metal'],GAMBLE_COIN:['#fde047','metal'],GOJO_BLUE:['#60a5fa','energy'],GOJO_RED:['#fb7185','energy'],GOJO_PURPLE:['#c084fc','energy'],HOLY_BOOK:['#fde68a','metal'],HUNTER_BLAST:['#fde68a','shot'],HUNTER_BUCKSHOT:['#fbbf24','shot'],HUNTER_NET:['#cbd5e1','net'],MAFIA_BULLET:['#fde047','shot'],MONK_PALM:['#fbbf24','energy'],NECRO_BONE:['#ddd6fe','metal'],NECRO_CHAIN:['#a78bfa','net'],POSEIDON_WAVE:['#22d3ee','water'],SANTA_GIFT:['#f87171','metal'],SANTA_GUN:['#bae6fd','shot'],TIME_BOMB:['#fde047','energy'],TIME_SWORD:['#fde047','blade'],DJ_FLOOR:['#d946ef','sound'],DJ_BONUS:['#22d3ee','sound'],DJ_WAVE:['#22d3ee','sound']};
  const orig=RENDERER.drawProjectiles;
- RENDERER.drawProjectiles=function(c,ps){if(typeof GAME!=='undefined'&&GAME._lowFx)return orig.call(this,c,ps);let count=0;for(const p of ps){if(!p.active||count>=32)continue;const type=String(p.visualType||'');const spec=palette[type]||(type.startsWith('DJ_')?palette.DJ_WAVE:type.startsWith('ANGLER_')?palette.ANGLER_BOBBER:null);if(!spec||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const vx=Number(p.vx)||0,vy=Number(p.vy)||0,velocity=Math.hypot(vx,vy);if(velocity<.5&&!(p.speed>0))continue;count++;const [color,kind]=spec,r=Math.max(4,Math.min(38,Number(p.radius)||12)),L=Math.min(115,Math.max(25,r*2.3+velocity*2));c.save();try{c.translate(p.x,p.y);c.rotate(velocity>.5?Math.atan2(vy,vx):(p.facing<0?Math.PI:0));const grad=c.createLinearGradient(-L,0,0,0);grad.addColorStop(0,'transparent');grad.addColorStop(1,color);c.fillStyle=grad;c.globalAlpha=.42;c.beginPath();c.moveTo(-L,0);c.quadraticCurveTo(-L*.4,-r*.65,0,-r*.42);c.lineTo(0,r*.42);c.quadraticCurveTo(-L*.4,r*.65,-L,0);c.fill();
+ RENDERER.drawProjectiles=function(c,ps){if(typeof GAME!=='undefined'&&GAME._lowFx){let count=0;for(const p of ps){if(!p.active||count>=18)continue;count++;orig.call(this,c,[p]);}return;}let count=0;for(const p of ps){if(!p.active||count>=32)continue;const type=String(p.visualType||'');const spec=palette[type]||(type.startsWith('DJ_')?palette.DJ_WAVE:type.startsWith('ANGLER_')?palette.ANGLER_BOBBER:null);if(!spec||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const vx=Number(p.vx)||0,vy=Number(p.vy)||0,velocity=Math.hypot(vx,vy);if(velocity<.5&&!(p.speed>0))continue;count++;const [color,kind]=spec,r=Math.max(4,Math.min(38,Number(p.radius)||12)),L=Math.min(115,Math.max(25,r*2.3+velocity*2));c.save();try{c.translate(p.x,p.y);c.rotate(velocity>.5?Math.atan2(vy,vx):(p.facing<0?Math.PI:0));const grad=c.createLinearGradient(-L,0,0,0);grad.addColorStop(0,'transparent');grad.addColorStop(1,color);c.fillStyle=grad;c.globalAlpha=.42;c.beginPath();c.moveTo(-L,0);c.quadraticCurveTo(-L*.4,-r*.65,0,-r*.42);c.lineTo(0,r*.42);c.quadraticCurveTo(-L*.4,r*.65,-L,0);c.fill();
  if(kind==='shot'||kind==='blade'||kind==='metal'){c.strokeStyle=color;c.globalAlpha=.65;c.lineWidth=2;for(let j=-1;j<=1;j++){c.beginPath();c.moveTo(-L*(.7+Math.abs(j)*.12),j*r*.32);c.lineTo(-r*.5,j*r*.32);c.stroke();}}
  else if(kind==='water'||kind==='fire'||kind==='wind'||kind==='sound'){for(let j=0;j<4;j++){const x=-L*(.25+j*.19),y=Math.sin((p.age||0)*.24+j*1.9)*r*.55;c.globalAlpha=.65-j*.12;c.fillStyle=j%2?color:'#e0f2fe';c.beginPath();c.ellipse(x,y,Math.max(1,r*.22),Math.max(1,r*.09),-.3,0,Math.PI*2);c.fill();}}
  else if(kind==='energy'){c.strokeStyle=color;c.lineWidth=2;for(let j=1;j<=3;j++){c.globalAlpha=.55/j;c.beginPath();c.moveTo(-L*j/4,-r*.35);c.quadraticCurveTo(-L*j/4-r*.4,0,-L*j/4,r*.35);c.stroke();}}
@@ -17262,6 +17280,7 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
  }ctx.restore();};
 })();
 </script>
+\n
 </body>
 </html>
 
@@ -17452,6 +17471,191 @@ drawDragonKnightEffects=function(ctx,g){
    this.normalChainCooldown=Math.max(this.normalChainCooldown||0,20);
   }
   return r;
+ };
+})();
+</script>
+<script>
+// === WORLD TREE: nature guardian character extension ===
+(function(){
+ const ID='WORLD_TREE', GREEN='#65d66b', LIGHT='#b8ff9b', DARK='#245b35', BARK='#704b2d';
+ if(!CONFIG.JOB_ORDER.includes(ID)) CONFIG.JOB_ORDER.push(ID);
+ const atk=(name,damage,startup,active,recovery,width,height,knockX,knockY,next)=>({name,damage,startup,active,recovery,ultGainAttacker:6,ultGainDefender:4,hitstun:14,blockstun:9,knockbackX:knockX,knockbackY:knockY||0,hitstop:4,shake:5,hitbox:{offsetX:22,offsetY:-112,width,height},nextNormal:next,canCancelInto:[...(next?[next]:[]),'SKILL1','SKILL2','ULTIMATE']});
+ CONFIG.JOBS[ID]={id:ID,name:'세계수',engName:'WORLD TREE',tagline:'생명의 뿌리로 전장을 숲으로 바꾸는 수호자',gearSummary:'나무껍질 갑옷 · 가지 왕관 · 초록 생명석',statBars:{hp:4,speed:3,reach:4},skillSummary:{normal:'나뭇가지 베기 → 베기 → 뿌리 띄우기 → 내려찍기',skill1:'대지의 뿌리: 물결처럼 울렁이는 뿌리 파도',skill2:'잎의 폭풍: 초록 잎 연속 원거리 발사',ultimate:'세계수 강림: 배경 변화 · 광역 뿌리 · 속박 · 자연의 가호 보호막'},stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.55,dashSpeed:14.5},firstNormal:'WT_BRANCH1',attacks:{
+ WT_BRANCH1:atk('WT_BRANCH1',42,5,5,10,95,46,4,0,'WT_BRANCH2'),
+ WT_BRANCH2:atk('WT_BRANCH2',48,6,5,11,108,50,5,0,'WT_UPROOT'),
+ WT_UPROOT:atk('WT_UPROOT',58,7,6,12,88,58,3,-8,'WT_SLAM'),
+ WT_SLAM:{...atk('WT_SLAM',88,9,6,19,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
+ SKILL1:{name:'SKILL1',skillStyle:'WORLD_ROOT_WAVE',startup:8,active:1,recovery:20,cooldown:230,ultGainOnCast:7,damage:88,hitstun:21,blockstun:12,knockbackX:7,knockbackY:-8,hitstop:5,shake:8,hitbox:{offsetX:25,offsetY:-90,width:80,height:100}},
+ SKILL2:{name:'SKILL2',skillStyle:'WORLD_LEAF_VOLLEY',startup:7,active:1,recovery:17,cooldown:190,ultGainOnCast:6,damage:26,projectile:{visualType:'WORLD_LEAF',speed:12.4,vy:0,radius:16,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.4,knockbackY:-1,hitstop:3,shake:3}},
+ ULTIMATE:{name:'ULTIMATE',ultStyle:'WORLD_TREE',startup:8,active:1,recovery:20,cooldown:0,ultGainOnCast:0,damage:90,hitstun:24,blockstun:13,knockbackX:9,knockbackY:-11,hitstop:6,shake:12,hitbox:{offsetX:0,offsetY:-105,width:CONFIG.WIDTH,height:200}}
+ }};
+ const start0=Fighter.prototype.startAttack, update0=Fighter.prototype.update;
+ const resetRound0=Fighter.prototype.resetForRound;
+ if(resetRound0) Fighter.prototype.resetForRound=function(){const rr=resetRound0.apply(this,arguments);this.wtRoundBless=false;this.wtShieldHp=0;this.wtUltTimer=0;this.wtBoundTimer=0;return rr;};
+ Fighter.prototype.startAttack=function(type,projectiles){
+   const isWT=this.jobId===ID;
+   if(!isWT||!['SKILL1','SKILL2','ULTIMATE'].includes(type)){start0.call(this,type,projectiles);return;}
+   if(this.state==='KO'||(this.cooldowns&&this.cooldowns[type]>0))return;
+   // Use a controlled cast state instead of the base class fallback movement/launch behavior.
+   this.state='ATTACK';this.attackType=type;this.stateTimer=0;this.attackHasHit=true;this.bannerHasHit=false;
+   this.attackInstanceId=(this.attackInstanceId||0)+1;this.activeBeatIndex=0;this.beatTriggered.clear();this.iaidoLineBox=null;this.shadowClones=[];this.isBlocking=false;
+   VFX.spawnSkillCast(this,type);
+   if(type==='SKILL1'){
+     this.cooldowns.SKILL1=this.attacks.SKILL1.cooldown;this.gainUlt(7);
+     this.wtWave={timer:0,distance:0,maxDistance:Math.min(700,CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT),facing:this.facing,hit:false,peaks:7};
+     VFX.triggerShake(5);VFX.spawnFloatingText(this.x+this.facing*70,this.y-166,'대지의 뿌리','#86efac');AUDIO.sfxVineBind();
+   }else if(type==='SKILL2'){
+     this.cooldowns.SKILL2=this.attacks.SKILL2.cooldown;this.gainUlt(6);
+     this.wtLeafVolley={timer:0,shot:0,shots:7};VFX.spawnFloatingText(this.x,this.y-164,'잎의 폭풍','#a7f3d0');AUDIO.sfxWindGust();
+   }else if(type==='ULTIMATE'){
+     this.ult=0;this.wtUltTimer=360;this.wtShieldHp=260;this.wtShieldMax=260;this.wtRoundBless=true;this.wtRootWarnings=[];this.wtUltWave={timer:0,hit:false};
+     this.wtRootWarnings=[];for(let i=0;i<9;i++){this.wtRootWarnings.push({x:CONFIG.STAGE_LEFT+95+i*(CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT-190)/8,delay:62+i*7,erupt:0,hit:false});}
+     VFX.triggerScreenFlash('#86efac',0.28);VFX.triggerShake(12);VFX.spawnFloatingText(this.x,this.y-195,'🌳 세계수 강림 · 자연의 가호','#bbf7d0');VFX.shockwaves.push({x:this.x,y:this.y-90,radius:24,maxRadius:CONFIG.WIDTH*.75,life:35,maxLife:35,color:'#4ade80'});AUDIO.sfxUltimateFlash();
+   }
+ };
+ Fighter.prototype.update=function(opponent,projectiles,canControl){
+   const r=update0.call(this,opponent,projectiles,canControl);
+   if(this.jobId!==ID||this.state==='KO')return r;
+   if(opponent&&opponent.wtBoundTimer>0)opponent.wtBoundTimer--;
+   if(this.wtWave){const w=this.wtWave;w.timer++;w.distance=Math.min(w.maxDistance,w.timer*17.5);
+     // Each root segment visibly rises, falls, then the next segment surges forward like a traveling ground wave.
+     if(opponent&&opponent.hp>0&&!w.hit&&Math.abs(opponent.x-(this.x+w.facing*w.distance))<138&&Math.abs(opponent.y-(CONFIG.GROUND_Y-85))<220&&opponent.invulnTimer<=0){w.hit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:88,isSkill:true,ultGainAttacker:7,ultGainDefender:5,hitstun:22,blockstun:12,knockbackX:7,knockbackY:-9,hitstop:5,shake:8,direction:w.facing,sourceX:this.x+w.facing*w.distance,isHeavy:true,rootDuration:0});}
+     if(w.timer>48||w.distance>=w.maxDistance)this.wtWave=null;}
+   if(this.wtLeafVolley){const v=this.wtLeafVolley;v.timer++;if(v.timer>=6&&v.shot<v.shots){v.timer=0;v.shot++;const spread=(v.shot-4)*0.055;const spec={visualType:'WORLD_LEAF',speed:12.4,vy:Math.sin(spread)*12,radius:15,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.5,knockbackY:-1,hitstop:3,shake:3};const p=new Projectile(this,this.x+this.facing*35,this.y-115,this.facing,spec,true);p.vy=Math.sin(spread)*12;p.gravity=0;projectiles.push(p);for(let k=0;k<3;k++)VFX.particles.push({x:this.x+this.facing*22,y:this.y-116,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:15,maxLife:15,size:4,color:LIGHT});}if(v.shot>=v.shots)this.wtLeafVolley=null;}
+   if(this.wtUltTimer>0){this.wtUltTimer--;if(this.wtUltWave){this.wtUltWave.timer++;const u=this.wtUltWave;if(!u.hit&&u.timer>=5&&opponent&&opponent.hp>0){u.hit=true;opponent.invulnTimer=0;opponent.wtBoundTimer=0;COMBAT_ENGINE.applyHit(this,opponent,{damage:105,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:16,knockbackX:18,knockbackY:-19,hitstop:10,shake:20,direction:opponent.x>=this.x?1:-1,sourceX:this.x,isHeavy:true,forceKnockback:true});VFX.spawnFloatingText(opponent.x,opponent.y-175,'세계수 대지 강타!','#bbf7d0');}if(u.timer>25)this.wtUltWave=null;}
+     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<16){root.erupt++;if(root.erupt===4&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<190&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=95;COMBAT_ENGINE.applyHit(this,opponent,{damage:48,isSkill:true,rootDuration:95,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===4){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
+     if(this.wtUltTimer%5===0){VFX.particles.push({x:this.x+(Math.random()-.5)*90,y:this.y-35-Math.random()*120,vx:(Math.random()-.5)*2,vy:-2.1-Math.random()*2,life:24,maxLife:24,size:4+Math.random()*3,color:Math.random()>.5?GREEN:LIGHT});}
+     if(this.wtUltTimer===0){this.wtShieldHp=0;this.wtRootWarnings=[];this.wtUltWave=null;VFX.spawnFloatingText(this.x,this.y-160,'자연의 가호 종료','#86efac');}
+   }
+   return r;
+ };
+ // Shield absorbs hits and applies reduced damage while Nature's Blessing is active.
+ const hit0=COMBAT_ENGINE.applyHit;
+ COMBAT_ENGINE.applyHit=function(attacker,defender,info){
+   if(defender&&defender.jobId===ID&&defender.wtUltTimer>0&&defender.wtShieldHp>0&&!info.isExecute){
+     const raw=Math.max(1,Math.round(info.damage||0));const absorbed=Math.min(defender.wtShieldHp,raw);defender.wtShieldHp-=absorbed;
+     VFX.spawnHitSparks(defender.x,defender.y-88,'#86efac',12,.9);VFX.spawnFloatingText(defender.x,defender.y-158,`자연 보호막 -${absorbed}`,'#bbf7d0');AUDIO.sfxShieldHit();
+     if(defender.wtShieldHp<=0){VFX.shockwaves.push({x:defender.x,y:defender.y-82,radius:10,maxRadius:105,life:16,maxLife:16,color:'#4ade80'});VFX.spawnFloatingText(defender.x,defender.y-180,'보호막 파괴!','#f87171');}
+     if(absorbed>=raw)return {connected:true,guarded:true};
+     info={...info,damage:raw-absorbed};
+   }
+   if(defender&&defender.jobId===ID&&defender.wtRoundBless)info={...info,damage:Math.round((info.damage||0)*.72)};
+   return hit0.call(this,attacker,defender,info);
+ };
+ // A dramatic World Tree arena replaces the normal stage only while its ultimate is active.
+ const stage0=RENDERER.drawStage;
+ RENDERER.drawStage=function(ctx,game){const active=[game.p1,game.p2].find(f=>f&&f.jobId===ID&&f.wtUltTimer>0);if(!active)return stage0.call(this,ctx,game);
+   const t=active.wtUltTimer;const w=CONFIG.WIDTH,h=CONFIG.HEIGHT,ground=CONFIG.GROUND_Y;
+   // Define online low-FX mode before any stage-rendering access (avoid TDZ ReferenceError).
+   const lowOnlineFX=typeof NET!=='undefined'&&NET.active&&GAME._lowFx;
+   const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#061a13');bg.addColorStop(.52,'#0b3422');bg.addColorStop(1,'#13251a');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+   // The colossal tree silhouette and glowing canopy behind the fighters.
+   ctx.save();ctx.globalAlpha=.92;ctx.shadowColor='#42e879';ctx.shadowBlur=lowOnlineFX?0:34;ctx.fillStyle='#173f27';ctx.beginPath();ctx.moveTo(w*.49,ground+15);ctx.lineTo(w*.44,ground-115);ctx.lineTo(w*.48,ground-285);ctx.lineTo(w*.43,ground-460);ctx.lineTo(w*.52,ground-490);ctx.lineTo(w*.56,ground-300);ctx.lineTo(w*.54,ground-120);ctx.lineTo(w*.58,ground+15);ctx.closePath();ctx.fill();ctx.strokeStyle='#4b8c52';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(w*.5,ground+10);ctx.bezierCurveTo(w*.47,ground-170,w*.52,ground-360,w*.49,ground-485);ctx.stroke();
+   for(let i=0;i<(lowOnlineFX?7:13);i++){const cx=w*(.14+(i*0.061)),cy=ground-390+Math.sin(i*1.7)*75,rx=75+(i%4)*22,ry=80+(i%3)*20;ctx.fillStyle=i%2?'#174d2d':'#1e6638';ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,Math.sin(i)*.25,0,Math.PI*2);ctx.fill();if(!lowOnlineFX){ctx.fillStyle='rgba(111,255,148,.15)';ctx.beginPath();ctx.ellipse(cx-20,cy-15,rx*.72,ry*.65,0,0,Math.PI*2);ctx.fill();}}
+   ctx.restore();
+   const floor=ctx.createLinearGradient(0,ground,0,h);floor.addColorStop(0,'#1b3d29');floor.addColorStop(1,'#07160e');ctx.fillStyle=floor;ctx.fillRect(0,ground,w,h-ground);ctx.strokeStyle='rgba(106,235,139,.28)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(w,ground);ctx.stroke();
+   // root tendrils crossing the arena floor
+   ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(69,170,92,.45)';ctx.lineWidth=13;for(let i=0;i<8;i++){const x=w*i/7;ctx.beginPath();ctx.moveTo(x,ground+8);ctx.bezierCurveTo(x+Math.sin(t*.025+i)*80,ground-35,x+Math.cos(i)*65,ground-80,x+(i-3.5)*30,ground-5);ctx.stroke();}ctx.restore();
+   // Opening ultimate: enormous roots sweep across the entire arena and slam the ground.
+   const wave=active.wtUltWave;
+   if(wave&&wave.timer<=24){const q=Math.max(0,Math.min(1,wave.timer/12)),ease=q*q*(3-2*q),fade=wave.timer>18?(24-wave.timer)/6:1;
+     ctx.save();ctx.globalAlpha=Math.max(0,fade);ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#8cff9b';ctx.shadowBlur=(typeof NET!=='undefined'&&NET.active&&GAME._lowFx)?0:24;
+     const groundY=ground-10, centerX=w*.5;
+     // Main gigantic horizontal root, spanning beyond both screen edges.
+     ctx.strokeStyle='#4b2d18';ctx.lineWidth=74;ctx.beginPath();ctx.moveTo(-80,groundY+45*(1-ease));ctx.bezierCurveTo(w*.22,groundY-150*ease,w*.72,groundY-125*ease,w+80,groundY+40*(1-ease));ctx.stroke();
+     ctx.strokeStyle='#8b5a32';ctx.lineWidth=48;ctx.beginPath();ctx.moveTo(-80,groundY+45*(1-ease));ctx.bezierCurveTo(w*.22,groundY-150*ease,w*.72,groundY-125*ease,w+80,groundY+40*(1-ease));ctx.stroke();
+     ctx.strokeStyle='#b7e98a';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-80,groundY+45*(1-ease));ctx.bezierCurveTo(w*.22,groundY-150*ease,w*.72,groundY-125*ease,w+80,groundY+40*(1-ease));ctx.stroke();
+     // Forking roots make the slam read as a map-wide impact, not a narrow projectile.
+     for(let side=0;side<4;side++){const sx=w*(side/3),dx=(side-1.5)*100;ctx.strokeStyle='#57351d';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(sx,groundY+55*(1-ease));ctx.quadraticCurveTo(sx+dx,groundY-95*ease,sx+dx*1.8,groundY-10);ctx.stroke();ctx.strokeStyle='#9b7047';ctx.lineWidth=13;ctx.stroke();}
+     if(wave.timer<9){ctx.shadowBlur=0;ctx.strokeStyle='rgba(190,255,180,.9)';ctx.lineWidth=6+wave.timer;ctx.beginPath();ctx.ellipse(centerX,groundY-12,w*.58*(1+wave.timer*.045),24+wave.timer*2,0,0,Math.PI*2);ctx.stroke();}
+     ctx.restore();
+   }
+   for(const root of active.wtRootWarnings||[]){if(root.delay<30&&root.erupt===0){const pulse=(Math.sin((30-root.delay)*.4)+1)*.5;ctx.save();ctx.globalAlpha=.35+pulse*.4;ctx.strokeStyle='#86efac';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.beginPath();ctx.ellipse(root.x,ground-4,45+pulse*8,14,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(74,222,128,.12)';ctx.beginPath();ctx.ellipse(root.x,ground-4,42,13,0,0,Math.PI*2);ctx.fill();ctx.restore();}if(root.erupt>0&&root.erupt<16){const rise=Math.sin(root.erupt/16*Math.PI)*170;ctx.save();ctx.lineCap='round';ctx.shadowColor=GREEN;ctx.shadowBlur=18;ctx.strokeStyle='#6b4b2a';ctx.lineWidth=30;ctx.beginPath();ctx.moveTo(root.x,ground);ctx.bezierCurveTo(root.x-28,ground-rise*.4,root.x+30,ground-rise*.75,root.x,ground-rise);ctx.stroke();ctx.strokeStyle='#55c76b';ctx.lineWidth=9;ctx.stroke();ctx.restore();}}
+   if(active.wtWave){const wave=active.wtWave;for(let i=0;i<wave.peaks;i++){const px=active.x+wave.facing*(wave.distance-i*68);if(px<0||px>w)continue;const phase=(wave.timer-i*4.2)*.42;const rise=Math.max(0,Math.sin(phase))*100;const dip=Math.max(0,Math.sin(phase+Math.PI))*18;ctx.save();ctx.lineCap='round';ctx.shadowColor='#5ee879';ctx.shadowBlur=15;ctx.strokeStyle='#684523';ctx.lineWidth=29;ctx.beginPath();ctx.moveTo(px-34,ground+5);ctx.quadraticCurveTo(px-12,ground-rise+dip,px,ground-rise);ctx.quadraticCurveTo(px+14,ground-rise+dip,px+36,ground+4);ctx.stroke();ctx.strokeStyle='#68db78';ctx.lineWidth=9;ctx.stroke();ctx.strokeStyle='#c5ffb8';ctx.lineWidth=3;ctx.stroke();for(let leaf=0;leaf<3;leaf++){const lx=px+(leaf-1)*18,ly=ground-rise-12+Math.sin(phase+leaf)*8;ctx.fillStyle='#a7f3a0';ctx.beginPath();ctx.ellipse(lx,ly,7,3,phase,0,Math.PI*2);ctx.fill();}ctx.restore();}}
+ };
+ // FIX: Skill 1 root wave was drawn only inside the Ultimate-only stage renderer, so it was invisible during normal play. Draw it in the foreground VFX pass instead.
+ const drawVFX0=RENDERER.drawVFX; let wtDrawGame=null;
+ const draw0=RENDERER.draw;
+ RENDERER.draw=function(ctx,game){wtDrawGame=game;return draw0.call(this,ctx,game);};
+ RENDERER.drawVFX=function(ctx){drawVFX0.call(this,ctx);const game=wtDrawGame;if(!game)return;
+   for(const f of [game.p1,game.p2]){const wave=f&&f.wtWave;if(!wave||wave.timer<=0)continue;
+     const ground=CONFIG.GROUND_Y,dir=wave.facing||f.facing||1,travel=Math.max(0,wave.distance||0),peakCount=7;
+     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+     for(let i=0;i<peakCount;i++){
+       const px=f.x+dir*(travel-i*58);if(px<-80||px>CONFIG.WIDTH+80)continue;
+       const phase=(wave.timer-i*3.1)*.58;
+       const rise=38+Math.max(0,Math.sin(phase))*112;
+       const baseY=ground+3;
+       // Wide, chunky root arch that clearly emerges from the ground.
+       ctx.shadowColor='#54f078';ctx.shadowBlur=22;
+       ctx.strokeStyle='#432b19';ctx.lineWidth=38;ctx.beginPath();ctx.moveTo(px-dir*43,baseY);ctx.bezierCurveTo(px-dir*34,baseY-rise*.45,px+dir*24,baseY-rise*.72,px,baseY-rise);ctx.bezierCurveTo(px-dir*15,baseY-rise*.55,px+dir*34,baseY-rise*.25,px+dir*47,baseY+2);ctx.stroke();
+       ctx.strokeStyle='#80552e';ctx.lineWidth=29;ctx.stroke();
+       ctx.strokeStyle='#4a9b4f';ctx.lineWidth=13;ctx.stroke();
+       ctx.strokeStyle='#a5f3a0';ctx.lineWidth=4.5;ctx.stroke();
+       // bark ridges / branching root tips
+       ctx.strokeStyle='#3f6d35';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px-dir*12,baseY-rise*.48);ctx.lineTo(px-dir*29,baseY-rise*.7);ctx.moveTo(px+dir*9,baseY-rise*.56);ctx.lineTo(px+dir*30,baseY-rise*.83);ctx.stroke();
+       for(let leaf=0;leaf<4;leaf++){const lx=px+(leaf-1.5)*17,ly=baseY-rise*.82+Math.sin(phase+leaf)*8;ctx.fillStyle='#b8ff9b';ctx.beginPath();ctx.ellipse(lx,ly,8,4,phase+leaf*.45,0,Math.PI*2);ctx.fill();}
+     }
+     ctx.restore();
+   }
+ };
+ // Leaves are drawn as pointed, spinning emerald projectiles with a glowing vein.
+ const drawProj0=RENDERER.drawProjectiles;
+ RENDERER.drawProjectiles=function(ctx,projectiles){for(const p of projectiles||[]){if(p.visualType!=='WORLD_LEAF')continue;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation||0);ctx.shadowColor='#86efac';ctx.shadowBlur=13;ctx.fillStyle='#36b85b';ctx.strokeStyle='#b7ff9c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-17);ctx.quadraticCurveTo(19,-5,0,17);ctx.quadraticCurveTo(-18,5,0,-17);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#e0ffe1';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,13);ctx.stroke();ctx.restore();}drawProj0.call(this,ctx,(projectiles||[]).filter(p=>p.visualType!=='WORLD_LEAF'));};
+ // Costume: bark chest plate, branch crown, vines, luminous leaves and a branch blade.
+ const costume0=RENDERER.drawClassCostume;
+ RENDERER.drawClassCostume=function(ctx,f,p){if(!f||f.jobId!==ID)return costume0.call(this,ctx,f,p);const {hipX,hipY,shoulderX,shoulderY,headX,headY,frontFoot,backFoot,frontHand,backHand,dir,t}=p;const x=f.x,y=f.y;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+   // layered bark armor
+   ctx.fillStyle='#65452b';ctx.strokeStyle='#b8874c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+shoulderX-19,y+shoulderY-3);ctx.lineTo(x+shoulderX+19,y+shoulderY-3);ctx.lineTo(x+hipX+17,y+hipY+8);ctx.lineTo(x+hipX-17,y+hipY+8);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#2c6b3e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+shoulderX-12,y+shoulderY+2);ctx.quadraticCurveTo(x+hipX-10,y+hipY-15,x+hipX-4,y+hipY+7);ctx.moveTo(x+shoulderX+10,y+shoulderY+2);ctx.quadraticCurveTo(x+hipX+10,y+hipY-13,x+hipX+5,y+hipY+7);ctx.stroke();
+   // vine shoulder pauldrons and glowing core
+   for(const side of [-1,1]){ctx.fillStyle='#47783d';ctx.strokeStyle='#b5f3a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x+shoulderX+side*19,y+shoulderY+3,12,10,side*.25,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#a7f3d0';ctx.beginPath();ctx.arc(x+shoulderX+side*19,y+shoulderY+3,3.5,0,Math.PI*2);ctx.fill();}
+   // leafy branch crown
+   ctx.strokeStyle='#6b4b2a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+headX,y+headY-16);ctx.lineTo(x+headX-dir*10,y+headY-36);ctx.lineTo(x+headX-dir*25,y+headY-43);ctx.moveTo(x+headX,y+headY-16);ctx.lineTo(x+headX+dir*12,y+headY-37);ctx.lineTo(x+headX+dir*29,y+headY-40);ctx.stroke();
+   for(let i=0;i<7;i++){const lx=x+headX+Math.sin(i*2.1)*22,ly=y+headY-38-Math.cos(i*1.4)*9;ctx.save();ctx.translate(lx,ly);ctx.rotate(i*.65);ctx.fillStyle=i%2?'#4bc76b':'#a5f3a0';ctx.beginPath();ctx.ellipse(0,0,8,4,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+   // branch weapon in front hand; animate the swing arc
+   const hand=frontHand||{x:shoulderX+dir*24,y:shoulderY+24};ctx.strokeStyle='#694526';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(x+hand.x,y+hand.y);ctx.lineTo(x+hand.x+dir*34,y+hand.y-42);ctx.lineTo(x+hand.x+dir*47,y+hand.y-30);ctx.stroke();ctx.strokeStyle='#75d67d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+hand.x+dir*22,y+hand.y-27);ctx.lineTo(x+hand.x+dir*34,y+hand.y-42);ctx.stroke();
+   // small leaf clusters around the body, boosted during ultimate
+   const glow=f.wtUltTimer>0?1.7:1;ctx.shadowColor=GREEN;ctx.shadowBlur=f.wtUltTimer>0?12:4;for(let i=0;i<4;i++){const a=(t*.045+i*Math.PI/2),lx=x+Math.cos(a)*30,ly=y-75+Math.sin(a)*22;ctx.fillStyle=i%2?'#65d66b':'#b8ff9b';ctx.beginPath();ctx.ellipse(lx,ly,5*glow,3*glow,a,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;
+   ctx.restore();};
+ // Nature's blessing shield bubble and ultimate halo are rendered over the stick fighter.
+ const fighterDraw0=RENDERER.drawFighter;
+ RENDERER.drawFighter=function(ctx,f){
+   fighterDraw0.call(this,ctx,f);
+   if(!f)return;
+   // A clearly animated branch-swing trail for all four normal hits.
+   if(f.jobId===ID&&f.state==='ATTACK'&&['WT_BRANCH1','WT_BRANCH2','WT_UPROOT','WT_SLAM'].includes(f.attackType)){
+     const frame=f.stateTimer||0, dir=f.facing||1;
+     const phase=Math.max(0,Math.min(1,(frame-2)/7));
+     const arcAlpha=Math.sin(phase*Math.PI);
+     if(arcAlpha>.08){
+       ctx.save();ctx.translate(f.x+dir*24,f.y-100);ctx.scale(dir,1);
+       ctx.globalAlpha=.3+arcAlpha*.65;ctx.shadowColor='#9cff9a';ctx.shadowBlur=18;
+       ctx.lineCap='round';ctx.lineJoin='round';
+       const big=f.attackType==='WT_SLAM'||f.attackType==='WT_UPROOT';
+       ctx.strokeStyle='#d8ffd0';ctx.lineWidth=big?13:9;
+       ctx.beginPath();ctx.arc(0,0,big?92:72,-1.15+phase*1.65,-.12+phase*1.65);ctx.stroke();
+       ctx.strokeStyle='#45c968';ctx.lineWidth=big?22:16;
+       ctx.beginPath();ctx.arc(0,0,big?92:72,-1.15+phase*1.65,-.12+phase*1.65);ctx.stroke();
+       ctx.strokeStyle='rgba(220,255,210,.9)';ctx.lineWidth=3;
+       ctx.beginPath();ctx.arc(0,0,big?92:72,-1.15+phase*1.65,-.12+phase*1.65);ctx.stroke();
+       for(let n=0;n<4;n++){const a=-1.0+phase*1.6+n*.27;const rr=big?96:77;ctx.fillStyle=n%2?'#6ee78b':'#d2ffc4';ctx.beginPath();ctx.ellipse(Math.cos(a)*rr,Math.sin(a)*rr,7,3,a,0,Math.PI*2);ctx.fill();}
+       ctx.restore();
+     }
+   }
+   // Binding vines are visible on a victim caught by World Tree ultimate.
+   if(f.wtBoundTimer>0){
+     ctx.save();const t=f.wtBoundTimer, pulse=Math.sin(t*.22);
+     ctx.translate(f.x,f.y-75);ctx.globalAlpha=.85;ctx.strokeStyle='#56c96b';ctx.lineWidth=9;ctx.lineCap='round';ctx.shadowColor='#a4ff9c';ctx.shadowBlur=14;
+     for(let k=0;k<4;k++){const xoff=(k-1.5)*17;ctx.beginPath();ctx.moveTo(xoff-24,65);ctx.bezierCurveTo(xoff+38*Math.sin(t*.07+k),32,xoff-28,0,xoff+8,-42);ctx.bezierCurveTo(xoff+35,-70,xoff-25,-104,xoff+8,-130);ctx.stroke();}
+     ctx.fillStyle='#a7f3a0';for(let k=0;k<8;k++){const a=t*.08+k*Math.PI/4;ctx.beginPath();ctx.ellipse(Math.cos(a)*38,Math.sin(a)*52,8,4,a,0,Math.PI*2);ctx.fill();}
+     ctx.restore();
+   }
+   if(f.jobId!==ID||f.wtUltTimer<=0)return;
+   ctx.save();const x=f.x,y=f.y-86;const alpha=.3+.15*Math.sin(f.wtUltTimer*.16);ctx.strokeStyle=`rgba(125,255,164,${alpha})`;ctx.lineWidth=4;ctx.shadowColor='#4ade80';ctx.shadowBlur=20;ctx.beginPath();ctx.ellipse(x,y,54,94,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle=`rgba(74,222,128,${.055+alpha*.06})`;ctx.beginPath();ctx.ellipse(x,y,54,94,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;for(let i=0;i<5;i++){const a=f.wtUltTimer*.025+i*Math.PI*2/5;ctx.fillStyle='#b7ff9c';ctx.beginPath();ctx.ellipse(x+Math.cos(a)*56,y+Math.sin(a)*70,6,3,a,0,Math.PI*2);ctx.fill();}// Two colossal roots slam down during the opening burst; staggered and unmistakable.
+   if(f.wtUltTimer>330){const progress=Math.max(0,Math.min(1,(360-f.wtUltTimer)/18));ctx.save();ctx.globalAlpha=1-progress*.25;ctx.shadowColor='#8aff9a';ctx.shadowBlur=28;ctx.lineCap='round';for(const side of [-1,1]){const rx=f.x+side*(95+progress*42),baseY=CONFIG.GROUND_Y-5,topY=baseY-230*progress;ctx.strokeStyle='#654321';ctx.lineWidth=42;ctx.beginPath();ctx.moveTo(rx,baseY);ctx.bezierCurveTo(rx-side*18,baseY-90*progress,rx+side*32,baseY-150*progress,rx,topY);ctx.stroke();ctx.strokeStyle='#68df7c';ctx.lineWidth=13;ctx.stroke();ctx.strokeStyle='#c5ffb8';ctx.lineWidth=4;ctx.stroke();}ctx.restore();}
+   // Visible shield HP meter while the shield is active.
+   if(f.wtShieldHp>0){const bx=f.x-48,by=f.y-205,bw=96,bh=11;ctx.save();ctx.fillStyle='rgba(2,10,5,.82)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#164b2a';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#71f08b';ctx.fillRect(bx,by,bw*Math.max(0,f.wtShieldHp/f.wtShieldMax),bh);ctx.strokeStyle='#c6ffc3';ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#d7ffd2';ctx.shadowColor='#42e879';ctx.shadowBlur=8;ctx.fillText(`자연 보호막 ${Math.ceil(f.wtShieldHp)}/${f.wtShieldMax}`,f.x,by-7);ctx.restore();}
+   ctx.restore();
  };
 })();
 </script>
