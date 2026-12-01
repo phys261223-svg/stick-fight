@@ -13485,13 +13485,16 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
               } else if (x >= 300 && x <= 980 && y >= 250 && y <= 600) {
                 const idx=Math.floor((y-250)/42); const fields=['left','right','up','down','normal','skill1','skill2','ultimate']; this.settingsCapture=fields[idx]||null;
               } else if (y >= 640) { this.menuPage='HOME'; this.settingsCapture=null; }
-            } else if (y >= 285 && y <= 385 && x >= 105 && x <= 475) {
+            } else if (y >= 285 && y <= 385 && x >= 55 && x <= 325) {
               this.chooseBattleType('DUEL');
-            } else if (y >= 285 && y <= 385 && x >= 455 && x <= 825) {
+            } else if (y >= 285 && y <= 385 && x >= 350 && x <= 620) {
               this.chooseBattleType('SWITCH');
-            } else if (y >= 285 && y <= 385 && x >= 805 && x <= 1175) {
+            } else if (y >= 285 && y <= 385 && x >= 645 && x <= 915) {
               const onlineButton = document.getElementById('btnOnline');
-              if (onlineButton) onlineButton.click();
+              if (onlineButton) { onlineButton.click(); const sel=document.getElementById('omBattleType'); if(sel) sel.value='DUEL'; }
+            } else if (y >= 285 && y <= 385 && x >= 940 && x <= 1225) {
+              const onlineButton = document.getElementById('btnOnline');
+              if (onlineButton) { onlineButton.click(); const sel=document.getElementById('omBattleType'); if(sel) sel.value='TEAM4'; const st=document.getElementById('omStatus'); if(st){st.textContent='2대2 팀전은 4인 대기실/팀 배정/전투 동기화 개발 단계입니다. Firebase 규칙은 추후 설정합니다.';st.style.color='#c4b5fd';} }
             } else if (y >= 500) this.menuPage = 'HOME';
           } else if (this.phase === 'CHAR_SELECT') {
             this.handleCanvasClick(e);
@@ -13655,11 +13658,12 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
           button(500,655,280,48,'← 뒤로','#64748b');
         } else {
           c.fillStyle='#f8fafc';c.font='900 28px sans-serif';c.fillText('대결 방식 선택',640,245);
-          button(105,285,370,100,'1 VS 1','#fb7185');
-          button(455,285,370,100,'2 VS 2 스위치 대결','#38bdf8');
-          button(805,285,370,100,'🌐 온라인 대전','#34d399');
-          c.fillStyle='#cbd5e1';c.font='17px sans-serif';c.fillText('1대1: AI 또는 로컬 2P     |     스위치: 팀당 2명, 교체 쿨타임 6초',640,440);
-          c.fillText('온라인 대전: 방을 만들거나 친구의 방 코드로 입장하세요',640,480);
+          button(55,285,270,100,'1 VS 1','#fb7185');
+          button(350,285,270,100,'2 VS 2 스위치','#38bdf8');
+          button(645,285,270,100,'온라인 1 VS 1','#34d399');
+          button(940,285,285,100,'온라인 2 VS 2','#a78bfa');
+          c.fillStyle='#cbd5e1';c.font='16px sans-serif';c.fillText('1대1: AI 또는 로컬 2P  |  스위치: 한 플레이어가 팀원 교체',640,440);
+          c.fillText('온라인 1대1: 기존 P2P 방  |  온라인 2대2: 4인 팀전 신규 시스템',640,480);
           c.fillStyle='#fbbf24';c.textAlign='center';c.fillText('← 뒤로',640,565);
         }
         c.restore();
@@ -14383,7 +14387,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
           <div id="omLobbyView" class="flex flex-col gap-3">
             <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row gap-2">
               <input id="omRoomTitle" type="text" maxlength="18" placeholder="방 제목 (비우면 자동 생성)" class="om-input flex-1 text-sm" />
-              <select id="omBattleType" class="om-input text-sm" aria-label="온라인 대전 방식"><option value="DUEL">1대1 온라인</option><option value="SWITCH">스위치 대결 온라인</option></select>
+              <select id="omBattleType" class="om-input text-sm" aria-label="온라인 대전 방식"><option value="DUEL">1대1 온라인</option><option value="SWITCH">스위치 대결 온라인</option><option value="TEAM4">2대2 팀전 온라인 (4인)</option></select>
               <button id="omCreateBtn" type="button" class="px-4 py-2 rounded-lg text-xs font-black bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/60 cursor-pointer whitespace-nowrap">
                 ➕ 새 방 만들기
               </button>
@@ -14639,7 +14643,12 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
       const rawTitle = document.getElementById('omRoomTitle').value.trim();
       const title = rawTitle || `${user.name}의 아케이드 결투장`;
       const seed = Math.floor(_origRandom() * 2147483646) + 1;
-      const battleType = document.getElementById('omBattleType')?.value === 'SWITCH' ? 'SWITCH' : 'DUEL';
+      const selectedOnlineType = document.getElementById('omBattleType')?.value || 'DUEL';
+      if (selectedOnlineType === 'TEAM4') {
+        this.setStatus('2대2 팀전 메뉴를 추가했습니다. 4인 대기실·팀 배정·4인 동기화는 다음 단계이며 현재 방 생성은 지원하지 않습니다.', '#c4b5fd');
+        return;
+      }
+      const battleType = selectedOnlineType === 'SWITCH' ? 'SWITCH' : 'DUEL';
       GAME.battleType = battleType;
       GAME.randomPick = { P1: false, P2: false };
 
@@ -17395,6 +17404,62 @@ body.sf-charselect #sfQuickMain{display:block!important}
  if(window.firebase&&firebase.auth&&window.OD&&OD.auth)firebase.auth().onAuthStateChanged(user=>user?init(user):logout());
 })();
 </script>
+<script>
+/* TEAM4 standalone combat engine. Kept separate from legacy GAME/NET 1v1 simulation. */
+(function(){
+'use strict';
+const NET=window.NET;if(!NET)return;
+const $=id=>document.getElementById(id);
+const root=document.createElement('div');root.id='team4Combat';root.style.cssText='display:none;position:fixed;inset:0;z-index:10020;background:#050816;color:white;font-family:system-ui,sans-serif;';
+root.innerHTML=`<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px"><div style="width:min(1280px,98vw);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#111827;border:1px solid #334155;border-radius:12px 12px 0 0"><b>⚔️ 2대2 TEAM BATTLE · 전용 전투 엔진</b><span id="t4status">연결 중</span><button id="t4exit" style="padding:6px 12px;background:#991b1b;border-radius:8px;font-weight:800">전투 나가기</button></div><canvas id="t4canvas" width="1280" height="720" style="width:min(1280px,98vw);aspect-ratio:16/9;background:#080d1a;border:1px solid #334155"></canvas><div style="width:min(1280px,98vw);padding:8px;background:#111827;border:1px solid #334155;border-radius:0 0 12px 12px;text-align:center;font-size:13px">이동 <b>W A S D</b> · 평타 <b>H</b> · 스킬1 <b>J</b> · 스킬2 <b>K</b> · 궁극기 <b>L</b> · 점프 <b>W</b> · 각 플레이어는 자기 기기에서 조작</div></div>`;
+document.body.appendChild(root);
+const canvas=$('t4canvas'),ctx=canvas.getContext('2d');
+let room=null,slot=null,team=null,uid=null,players={},inputs={},snap=null,active=false,host=false,loopId=0,lastWrite=0,lastSnap=0,keys={},lastAction={},listeners=[],exitFn=null;
+const path=p=>room.child(p);
+const stopListeners=()=>listeners.forEach(([r,e])=>r.off('value',e));
+const colors={RED:'#fb5368',BLUE:'#51a5ff'};
+function announce(t){$('t4status').textContent=t;}
+function closeFight(){active=false;cancelAnimationFrame(loopId);stopListeners();if(room){try{path(`inputs/${slot}`).remove();}catch(e){}}root.style.display='none';document.body.classList.remove('online-ui-active');}
+function startFight(code,playerSlot,playerTeam,roomRef){room=roomRef;slot=playerSlot;team=playerTeam;host=slot===0;uid=NET.getCurrentUser()?.uid;active=true;keys={};inputs={};snap=null;root.style.display='block';document.body.classList.add('online-ui-active');$('onlineModal').hidden=true;announce(host?'방장 · 전투 시뮬레이션':'전투 데이터 수신 중');
+ // Inputs are latest-state packets; host only consumes the freshest input for each player.
+ const inpRef=path('inputs');const inpFn=s=>inputs=s.val()||{};inpRef.on('value',inpFn);listeners.push([inpRef,inpFn]);
+ const snapRef=path('game/snapshot');const snapFn=s=>{const v=s.val();if(v){snap=v;draw();if(v.result)announce(v.result);}};snapRef.on('value',snapFn);listeners.push([snapRef,snapFn]);
+ const metaRef=path('meta');const metaFn=s=>{const m=s.val()||{};if(m.status==='WAITING'){announce('대기실로 돌아갔습니다.');closeFight();$('onlineModal').hidden=false;$('omLobbyView').hidden=true;$('omActiveView').hidden=false;}};metaRef.on('value',metaFn);listeners.push([metaRef,metaFn]);
+ canvas.focus();requestAnimationFrame(frame);
+}
+function initial(players){const fighters={};for(let i=0;i<4;i++){const p=players[i];if(!p)continue;const t=p.team;fighters[i]={slot:i,uid:p.uid,name:p.name||`Player ${i+1}`,team:t,x:t==='RED'?220+(i%2)*90:1060-(i%2)*90,y:604,vx:0,vy:0,hp:1000,face:t==='RED'?1:-1,ground:true,atk:0,stun:0,cd:0,skill1:0,skill2:0,ult:0,flash:0};}return {tick:0,fighters,projectiles:[],time:99,result:null};}
+async function hostStart(){if(!host||!room)return;const pl=players;const red=Object.values(pl).filter(p=>p&&p.team==='RED').length,blue=Object.values(pl).filter(p=>p&&p.team==='BLUE').length;if(Object.values(pl).filter(Boolean).length!==4||red!==2||blue!==2||Object.values(pl).some(p=>!p.ready)){announce('4명 모두 준비, RED/BLUE 각 2명 필요');return;}try{await path('inputs').remove();await path('game/snapshot').set(initial(pl));await path('meta').update({status:'GAME',startedAt:firebase.database.ServerValue.TIMESTAMP});}catch(e){announce('전투 시작 저장 실패 · Firebase 연결 확인');console.error('[TEAM4] start error',e);}}
+function bindStartButton(){const b=$('team4Start');if(!b)return;const all=Object.values(players||{}).filter(Boolean);b.disabled=!(slot===0&&all.length===4&&all.every(p=>p.ready)&&all.filter(p=>p.team==='RED').length===2&&all.filter(p=>p.team==='BLUE').length===2);b.textContent=b.disabled?'4명 준비 후 방장이 시작':'⚔️ 전투 시작';b.onclick=hostStart;}
+// Patch lobby listener indirectly by observing the live lobby UI and refresh player roster.
+const lobbyObserver=new MutationObserver(()=>{if(!room||active)return;const btn=$('team4Start');if(btn)bindStartButton();});
+lobbyObserver.observe(document.body,{childList:true,subtree:true});
+// Track team room state for the active lobby. Patch existing room player listener via Firebase child access.
+const oldCreate=window.__team4CreateHook; // placeholder; lobby script exposes state only locally
+// The original lobby rendering inserts the ready/start controls. Read roster from currently active Firebase room after user enters.
+const monitor=setInterval(()=>{if(active||!$('omActiveView')||$('omActiveView').hidden)return;const code=$('omDisplayCode')?.textContent?.trim();if(!code||code==='----')return;const u=NET.getCurrentUser();if(!u)return;const r=NET.getDb().ref('teamRooms/'+code);r.once('value').then(s=>{const v=s.val();if(!v||!v.players)return;players=v.players;const my=Object.entries(players).find(([k,p])=>p&&p.uid===u.uid);if(!my){return;}slot=Number(my[0]);team=my[1].team;room=r;bindStartButton();if(v.meta?.status==='GAME'&&!active)startFight(code,slot,team,r);});},700);
+function exit(){if(room){path(`players/${slot}/ready`).set(false).catch(()=>{});path('meta').update({status:'WAITING'}).catch(()=>{});path('game').remove().catch(()=>{});}closeFight();$('onlineModal').hidden=false;$('omLobbyView').hidden=true;$('omActiveView').hidden=false;}
+$('t4exit').onclick=exit;
+document.addEventListener('keydown',e=>{if(!active)return;if(['KeyW','KeyA','KeyS','KeyD','KeyH','KeyJ','KeyK','KeyL'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();keys[e.code]=true;}},true);
+document.addEventListener('keyup',e=>{if(active&&['KeyW','KeyA','KeyS','KeyD','KeyH','KeyJ','KeyK','KeyL'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();keys[e.code]=false;}},true);
+window.addEventListener('blur',()=>{keys={};});
+function sendInput(now){if(now-lastWrite<40)return;lastWrite=now;const packet={u:!!keys.KeyA,d:!!keys.KeyD,j:!!keys.KeyW,c:!!keys.KeyS,a:!!keys.KeyH,s1:!!keys.KeyJ,s2:!!keys.KeyK,ult:!!keys.KeyL,ts:Date.now()};path(`inputs/${slot}`).set(packet).catch(()=>{});}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function stepHost(dt){if(!host||!snap||snap.result)return;const g=snap,fs=g.fighters||{};g.tick=(g.tick||0)+1;g.time=Math.max(0,(g.time||99)-dt/1000);for(const id of Object.keys(fs)){const f=fs[id];let inp=inputs[id]||{};if(!inp.ts||Date.now()-inp.ts>450)inp={};f.cd=Math.max(0,(f.cd||0)-dt/16.67);f.stun=Math.max(0,(f.stun||0)-dt/16.67);f.flash=Math.max(0,(f.flash||0)-dt/16.67);if(f.stun>0){f.vx*=.88;continue;}if(inp.u&&f.ground){f.vy=-16;f.ground=false;}if(inp.l&&!inp.r){f.vx=-6.2;}else if(inp.r&&!inp.l){f.vx=6.2;}else f.vx*=.72;f.x=clamp(f.x+f.vx*dt/16.67,55,1225);f.vy+=.82*dt/16.67;f.y+=f.vy*dt/16.67;if(f.y>=604){f.y=604;f.vy=0;f.ground=true;}const enemies=Object.values(fs).filter(e=>e.team!==f.team&&e.hp>0);if(enemies.length){const near=enemies.reduce((a,b)=>Math.abs(b.x-f.x)<Math.abs(a.x-f.x)?b:a);f.face=near.x>=f.x?1:-1;}
+  const act=(key,cd,range,damage,stun,knock,ult=false)=>{if(inp[key]&&!(f._prev&&f._prev[key])&&f.cd<=0){f.cd=cd;const target=enemies.filter(e=>Math.abs(e.x-f.x)<=range&&Math.abs(e.y-f.y)<110).sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x))[0];if(target){target.hp=Math.max(0,target.hp-damage);target.stun=stun;target.vx=f.face*knock;target.vy=ult?-10:-3;target.flash=8;}}};act('a',24,105,50,10,5);act('s1',100,170,115,20,10);act('s2',150,240,165,28,13);act('ult',360,430,270,38,18,true);f._prev={a:!!inp.a,s1:!!inp.s1,s2:!!inp.s2,ult:!!inp.ult};}
+ const aliveR=Object.values(fs).filter(f=>f.team==='RED'&&f.hp>0).length,aliveB=Object.values(fs).filter(f=>f.team==='BLUE'&&f.hp>0).length;if(aliveR===0)g.result='🔵 BLUE TEAM VICTORY';if(aliveB===0)g.result='🔴 RED TEAM VICTORY';if(g.time<=0&&!g.result){const r=Object.values(fs).filter(f=>f.team==='RED').reduce((a,f)=>a+f.hp,0),b=Object.values(fs).filter(f=>f.team==='BLUE').reduce((a,f)=>a+f.hp,0);g.result=r>=b?'🔴 RED TEAM VICTORY':'🔵 BLUE TEAM VICTORY';}snap=g;}
+function draw(){ctx.clearRect(0,0,1280,720);const grad=ctx.createLinearGradient(0,0,0,720);grad.addColorStop(0,'#101a34');grad.addColorStop(1,'#050816');ctx.fillStyle=grad;ctx.fillRect(0,0,1280,720);ctx.fillStyle='#111827';ctx.fillRect(0,604,1280,116);ctx.strokeStyle='#334155';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,604);ctx.lineTo(1280,604);ctx.stroke();ctx.textAlign='center';ctx.font='bold 26px system-ui';ctx.fillStyle='#f87171';ctx.fillText('RED TEAM',220,45);ctx.fillStyle='#60a5fa';ctx.fillText('BLUE TEAM',1060,45);ctx.font='bold 32px monospace';ctx.fillStyle='#fff';ctx.fillText(snap?.time?.toFixed?.(1)||'99.0',640,42);
+ if(!snap)return;const visual=Object.values(snap.fighters||{}).map(f=>{const key=String(f.slot);let q=renderPos[key];if(!q)q=renderPos[key]={x:f.x,y:f.y};q.x+=(f.x-q.x)*0.32;q.y+=(f.y-q.y)*0.32;return {...f,vx:q.x,vy:q.y};});visual.forEach(f=>{const col=colors[f.team];ctx.save();ctx.translate(f.vx,f.vy);ctx.scale(f.face||1,1);ctx.strokeStyle=col;ctx.lineWidth=9;ctx.lineCap='round';ctx.shadowColor=col;ctx.shadowBlur=f.flash>0?24:8;ctx.beginPath();ctx.arc(0,-122,24,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(0,-96);ctx.lineTo(0,-55);ctx.moveTo(0,-82);ctx.lineTo(-28,-65);ctx.moveTo(0,-82);ctx.lineTo(28,-65);ctx.moveTo(0,-55);ctx.lineTo(-22,-5);ctx.moveTo(0,-55);ctx.lineTo(22,-5);ctx.stroke();if(f.flash>0){ctx.fillStyle='#fff';ctx.globalAlpha=.35;ctx.fillRect(-35,-155,70,160);}ctx.restore();ctx.fillStyle='#0f172a';ctx.fillRect(f.vx-55,f.vy-190,110,13);ctx.fillStyle=col;ctx.fillRect(f.vx-55,f.vy-190,110*Math.max(0,f.hp/1000),13);ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(`${f.name} · ${f.hp}`,f.vx,f.vy-205);});
+ const fighters=Object.values(snap.fighters||{});const reds=fighters.filter(f=>f.team==='RED'),blues=fighters.filter(f=>f.team==='BLUE');ctx.font='bold 18px system-ui';ctx.textAlign='left';ctx.fillStyle='#fca5a5';ctx.fillText('RED '+reds.map(f=>Math.ceil(f.hp)).join(' / '),24,690);ctx.textAlign='right';ctx.fillStyle='#bfdbfe';ctx.fillText('BLUE '+blues.map(f=>Math.ceil(f.hp)).join(' / '),1256,690);if(snap.result){ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(0,0,1280,720);ctx.textAlign='center';ctx.font='bold 56px system-ui';ctx.fillStyle=snap.result.includes('RED')?'#fb7185':'#60a5fa';ctx.fillText(snap.result,640,350);ctx.font='bold 22px system-ui';ctx.fillStyle='#fff';ctx.fillText('방장이 전투 종료를 확인하고 대기실로 돌아갈 수 있습니다.',640,400);}}
+let renderPos={};let lastFrame=0;function frame(now){if(!active)return;sendInput(now);if(host){if(!snap){const s=room.child('game/snapshot');s.once('value').then(v=>{if(!snap)snap=v.val();});}stepHost(Math.min(40,(now-lastFrame)||16.67));if(now-lastSnap>33){lastSnap=now;room.child('game/snapshot').set(snap).catch(()=>{});}}lastFrame=now;draw();loopId=requestAnimationFrame(frame);}
+// Start trigger available for host when all four are ready. Sync roster and status from Firebase.
+const origReadyBind=bindStartButton;bindStartButton=function(){const b=$('team4Start');if(!b)return;const all=Object.values(players||{}).filter(Boolean);b.disabled=!(slot===0&&all.length===4&&all.every(p=>p.ready)&&all.filter(p=>p.team==='RED').length===2&&all.filter(p=>p.team==='BLUE').length===2);b.textContent=b.disabled?'4명 준비 후 방장이 시작':'⚔️ 전투 시작';b.onclick=hostStart;};
+// Room watcher keeps roster and auto-launches when host starts.
+const roomWatch=setInterval(()=>{if(!room||active)return;room.once('value').then(s=>{const v=s.val();if(!v)return;players=v.players||{};const m=v.meta||{};const u=NET.getCurrentUser();if(u){const me=Object.entries(players).find(([k,p])=>p&&p.uid===u.uid);if(me){slot=Number(me[0]);team=me[1].team;host=slot===0;}}bindStartButton();if(m.status==='GAME'&&players[slot])startFight(room.key,slot,players[slot].team,room);});},500);
+// Override leave button so a match cleanly removes the participant and returns to room menu.
+const leaveBtn=$('omLeaveBtn');if(leaveBtn)leaveBtn.addEventListener('click',()=>{if(active){closeFight();}},true);
+})();
+
+</script>
 </body>
 </html>
 
@@ -17850,4 +17915,55 @@ Fighter.prototype.update=function(o,p,c){const r=upd.call(this,o,p,c);if(this.jo
 const drawFx=RENDERER.drawFighter;
 RENDERER.drawFighter=function(ctx,f){drawFx.call(this,ctx,f);if(f&&f.jobId===ID&&f.engMechTransformTimer>0){ctx.save();const q=1-f.engMechTransformTimer/42;ctx.globalAlpha=.85*(1-q);ctx.strokeStyle='#67e8f9';ctx.shadowColor='#22d3ee';ctx.shadowBlur=35;ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(f.x,f.y-90,50+q*125,85+q*95,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.45*(1-q);ctx.fillStyle='#a5f3fc';ctx.fillRect(f.x-65,f.y-230,130,200);ctx.restore();}};
 })();
+</script>
+
+<script>
+/* TEAM4 lobby implementation: independent Firebase teamRooms branch; legacy rooms untouched. */
+(function(){
+'use strict';
+const NET=window.NET;if(!NET)return;
+const state={active:false,code:null,ref:null,uid:null,slot:null,listRef:null,playerRef:null,ready:false,handlersInstalled:false};
+const $=id=>document.getElementById(id);
+function status(msg,color='#fbbf24'){NET.setStatus(msg,color);}
+function current(){return NET.getCurrentUser();}
+function db(){return NET.getDb();}
+function team(slot){return slot%2===0?'RED':'BLUE';}
+function teamColor(t){return t==='RED'?'#f87171':'#60a5fa';}
+function cleanupList(){if(state.listRef){state.listRef.off();state.listRef=null;}}
+function cleanupRoom(){if(state.ref){state.ref.child('players').off();state.ref.child('meta').off();}cleanupList();state.active=false;state.code=null;state.ref=null;state.slot=null;state.ready=false;}
+function counts(entries){let r=0,b=0;entries.forEach(p=>{if(p&&p.team==='RED')r++;else if(p&&p.team==='BLUE')b++;});return {RED:r,BLUE:b};}
+function renderPlayers(players){
+ const area=$('omConnDetail');if(!area)return;
+ const entries=[0,1,2,3].map(i=>players&&players[i]?players[i]:null),ct=counts(entries);
+ area.innerHTML=`<div style="width:min(620px,92vw);margin:12px auto;text-align:left"><div style="font-weight:900;color:#cbd5e1;margin-bottom:8px">4인 팀 대기실 · ${entries.filter(Boolean).length}/4</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${entries.map((p,i)=>{const t=p&&p.team||team(i),mine=Number(i)===Number(state.slot),color=teamColor(t);return `<div style="padding:12px;border-radius:12px;border:1px solid ${color};background:${t==='RED'?'rgba(127,29,29,.22)':'rgba(30,58,138,.22)'}"><b style="color:${t==='RED'?'#fca5a5':'#93c5fd'}">${t} 팀 · 슬롯 ${i+1}</b><div style="margin-top:5px;color:#e2e8f0">${p?NET.escapeHtml(p.name||'플레이어'):'입장 대기...'}</div><small style="color:${p&&p.ready?'#4ade80':'#94a3b8'}">${p?(p.ready?'준비 완료':'준비 중'):'빈 슬롯'}</small>${p&&mine?`<div style="display:flex;gap:6px;margin-top:8px"><button id="team4Swap" style="padding:5px 8px;border-radius:7px;background:${t==='RED'?'#1d4ed8':'#b91c1c'};color:#fff;font-weight:800;font-size:11px">${t==='RED'?'🔵 블루팀으로 변경':'🔴 레드팀으로 변경'}</button></div>`:''}</div>`;}).join('')}</div><div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button id="team4Ready" style="padding:8px 14px;border-radius:9px;background:${state.ready?'#475569':'#047857'};font-weight:800;color:white">${state.ready?'준비 취소':'준비 완료'}</button><button id="team4Start" style="padding:8px 14px;border-radius:9px;background:#7c3aed;font-weight:800;color:white" disabled>4인 전투 동기화 개발 중</button></div><div style="font-size:11px;color:#c4b5fd;margin-top:9px;text-align:center">팀은 2명씩만 배정할 수 있으며, 팀 변경 시 준비 상태가 초기화됩니다.</div></div>`;
+ $('team4Ready').onclick=async()=>{state.ready=!state.ready;await state.ref.child(`players/${state.slot}/ready`).set(state.ready);};
+ const swap=$('team4Swap');if(swap)swap.onclick=async()=>{if(!state.active||state.slot==null)return;const playersRef=state.ref.child('players');let swappedTeam='';const tx=await playersRef.transaction(cur=>{cur=cur||{};const mine=cur[state.slot];if(!mine)return;const other=mine.team==='RED'?'BLUE':'RED';const n=Object.values(cur).filter(p=>p&&p.team===other).length;if(n>=2)return;mine.team=other;mine.ready=false;swappedTeam=other;cur[state.slot]=mine;return cur;});if(!tx.committed){status('상대 팀에 이미 2명이 있어 변경할 수 없습니다.','#fbbf24');return;}state.ready=false;status(`${swappedTeam} 팀으로 변경했습니다. 준비 상태가 초기화되었습니다.`,teamColor(swappedTeam));};
+}
+let players={};
+function openActive(code){$('onlineModal').hidden=false;$('omLobbyView').hidden=true;$('omActiveView').hidden=false;$('omDisplayCode').textContent=code;document.body.classList.add('online-ui-active');}
+function listen(){if(!state.ref)return;state.ref.child('players').on('value',s=>{players=s.val()||{};renderPlayers(players);});}
+async function create(){const u=current(),D=db();if(!u||!D){status('로그인/Firebase 연결 상태를 확인하세요.','#fb7185');return;}cleanupList();const code=NET.generateRoomCode(),title=$('omRoomTitle').value.trim()||`${u.name}의 2대2 팀전`;
+ const ref=D.ref(`teamRooms/${code}`);state.active=true;state.code=code;state.ref=ref;state.uid=u.uid;state.slot=0;state.ready=false;players={};
+ await ref.set({meta:{type:'TEAM4',title,hostUid:u.uid,hostName:u.name,status:'WAITING',createdAt:firebase.database.ServerValue.TIMESTAMP},players:{0:{uid:u.uid,name:u.name,team:'RED',slot:0,ready:false,joinedAt:firebase.database.ServerValue.TIMESTAMP}}});
+ ref.onDisconnect().remove();const pr=ref.child('players/0');pr.onDisconnect().remove();state.playerRef=pr;openActive(code);listen();$('omConnDetail').textContent='4인 팀전 방 생성 완료';status('2대2 팀전 방 생성! 코드를 친구 3명에게 공유하세요.','#4ade80');
+}
+async function join(code){code=(code||'').trim().toUpperCase();if(code.length!==4){status('4자리 팀전 방 코드를 입력하세요.','#fb7185');return;}const u=current(),D=db();if(!u||!D)return;cleanupList();const ref=D.ref(`teamRooms/${code}`);const snap=await ref.once('value');const val=snap.val();if(!val||!val.meta){status('팀전 방을 찾지 못했습니다.','#fb7185');return;}if(val.meta.status!=='WAITING'){status('이미 시작했거나 닫힌 방입니다.','#fb7185');return;}const ps=val.players||{};if(Object.values(ps).some(p=>p&&p.uid===u.uid)){status('이미 이 방에 입장해 있습니다.','#fb7185');return;}
+ const tx=await ref.child('players').transaction(cur=>{cur=cur||{};for(let i=0;i<4;i++)if(cur[i]&&cur[i].uid===u.uid)return cur;let s=-1;for(let i=0;i<4;i++)if(!cur[i]){s=i;break;}if(s<0)return;let red=Object.values(cur).filter(p=>p&&p.team==='RED').length,blue=Object.values(cur).filter(p=>p&&p.team==='BLUE').length;let t=red<=blue?'RED':'BLUE';cur[s]={uid:u.uid,name:u.name,team:t,slot:s,ready:false,joinedAt:firebase.database.ServerValue.TIMESTAMP};return cur;});
+ if(!tx.committed){status('입장 실패: 방이 가득 찼거나 연결 오류입니다.','#fb7185');return;}const latest=tx.snapshot.val()||{};const chosen=Object.keys(latest).find(k=>latest[k]&&latest[k].uid===u.uid);if(chosen==null){status('슬롯 배정 실패. 다시 시도하세요.','#fb7185');return;}
+ state.active=true;state.code=code;state.ref=ref;state.uid=u.uid;state.slot=Number(chosen);state.ready=false;state.playerRef=ref.child(`players/${chosen}`);state.playerRef.onDisconnect().remove();openActive(code);listen();status(`입장 완료! ${latest[chosen].team} 팀으로 배정되었습니다. 팀은 대기실에서 변경할 수 있습니다.`,teamColor(latest[chosen].team));
+}
+function listRooms(){const D=db();if(!D)return;if(NET.roomsListRef){NET.roomsListRef.off();NET.roomsListRef=null;}cleanupList();state.listRef=D.ref('teamRooms').limitToLast(25);state.listRef.on('value',snap=>{const el=$('omRoomList'),count=$('omRoomCount');if(!el)return;const arr=[];snap.forEach(c=>{const v=c.val(),ps=v&&v.players||{};if(v&&v.meta&&v.meta.status==='WAITING'&&Object.values(ps).filter(Boolean).length<4)arr.push({code:c.key,title:v.meta.title,host:v.meta.hostName,count:Object.values(ps).filter(Boolean).length});});arr.reverse();count.textContent=`${arr.length}개 팀전 방`;if(!arr.length){el.innerHTML='<div class="text-center py-6 text-xs text-slate-500 font-bold">현재 열린 2대2 방이 없습니다.</div>';return;}el.innerHTML=arr.map(r=>`<div class="om-room-item"><div class="min-w-0"><div class="text-xs font-black text-slate-100">${NET.escapeHtml(r.title)}</div><div class="text-[11px] text-slate-400">2대2 팀전 · ${NET.escapeHtml(r.host)} · ${r.count}/4 · 코드 <span class="font-arcade text-amber-300">${r.code}</span></div></div><button data-teamjoin="${r.code}" class="px-3 py-1.5 rounded-lg text-xs font-black bg-sky-500/25 text-sky-200 border border-sky-400/50">입장</button></div>`).join('');el.querySelectorAll('[data-teamjoin]').forEach(b=>b.onclick=()=>join(b.dataset.teamjoin));});}
+function leave(){if(!state.active)return;const ref=state.ref,slot=state.slot,uid=state.uid;cleanupRoom();try{if(slot===0)ref.remove();else if(slot!=null)ref.child(`players/${slot}`).remove();ref.child('players').once('value').then(s=>{if(!s.exists())ref.remove();});}catch(e){}$('onlineModal').hidden=true;document.body.classList.remove('online-ui-active');$('omLobbyView').hidden=false;$('omActiveView').hidden=true;status('2대2 팀전 방에서 나왔습니다.','#94a3b8');listRooms();}
+function install(){if(state.handlersInstalled)return;state.handlersInstalled=true;
+ $('omCreateBtn').addEventListener('click',e=>{if($('omBattleType').value==='TEAM4'){e.stopImmediatePropagation();create();}},true);
+ $('omJoinBtn').addEventListener('click',e=>{if($('omBattleType').value==='TEAM4'){e.stopImmediatePropagation();join($('omJoinCode').value);}},true);
+ $('omBattleType').addEventListener('change',()=>{if($('omBattleType').value==='TEAM4')listRooms();else NET.subscribeRoomList();});
+ $('omLeaveBtn').addEventListener('click',e=>{if(state.active){e.stopImmediatePropagation();leave();}},true);
+ $('omCopyCodeBtn').addEventListener('click',e=>{if(state.active){e.stopImmediatePropagation();navigator.clipboard?.writeText(state.code).then(()=>status('팀전 방 코드 복사 완료!','#4ade80'));}},true);
+ $('omClose').addEventListener('click',e=>{if(state.active){e.stopImmediatePropagation();$('onlineModal').hidden=true;}},true);
+ const oldOpen=NET.openModal.bind(NET);NET.openModal=function(){oldOpen();if($('omBattleType').value==='TEAM4')listRooms();};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
+
 </script>
