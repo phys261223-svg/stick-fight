@@ -589,7 +589,7 @@ window.OD_FIREBASE_CONFIG = {
       },
 
       // Selectable Stickman Classes
-      JOB_ORDER: ['STICKMAN', 'SAMURAI', 'VIKING', 'NINJA', 'TAOIST', 'KNIGHT', 'PIRATE', 'REAPER', 'WEREWOLF', 'SONG_MASTER', 'TAEKWONDO', 'POSEIDON', 'GAMBLER', 'HUNTER', 'BEGGAR', 'AI_ROBOT', 'PASTOR', 'SANTA', 'DRAGON_KNIGHT', 'MONK', 'GOJO', 'TIME_MAGE', 'NECROMANCER', 'MAFIA', 'ASTRONAUT', 'F1_DRIVER'],
+      JOB_ORDER: ['STICKMAN', 'SAMURAI', 'VIKING', 'NINJA', 'TAOIST', 'KNIGHT', 'PIRATE', 'REAPER', 'WEREWOLF', 'SONG_MASTER', 'TAEKWONDO', 'POSEIDON', 'GAMBLER', 'HUNTER', 'BEGGAR', 'AI_ROBOT', 'PASTOR', 'SANTA', 'DRAGON_KNIGHT', 'MONK', 'GOJO', 'TIME_MAGE', 'NECROMANCER', 'MAFIA', 'ASTRONAUT', 'F1_DRIVER', 'ENGINEER'],
       JOBS: {
         AI_ROBOT: {
           id:'AI_ROBOT',name:'AI 로봇',engName:'AI ROBOT',tagline:'적응형 전투 인공지능 · 진화와 과부하',
@@ -2217,7 +2217,7 @@ window.OD_FIREBASE_CONFIG = {
             GOJO_PUNCH2:{name:'GOJO_PUNCH2',startup:5,active:4,recovery:9,damage:35,ultGainAttacker:7,ultGainDefender:4,hitstun:14,blockstun:10,knockbackX:4.8,hitstop:5,shake:6,lungeX:4,hitbox:{offsetX:25,offsetY:-118,width:88,height:42},nextNormal:'GOJO_KICK1',canCancelInto:['GOJO_KICK1','SKILL1','SKILL2','ULTIMATE']},
             GOJO_KICK1:{name:'GOJO_KICK1',startup:6,active:5,recovery:11,damage:43,ultGainAttacker:8,ultGainDefender:5,hitstun:16,blockstun:11,knockbackX:6,knockbackY:-2,hitstop:6,shake:7,lungeX:5,hitbox:{offsetX:29,offsetY:-75,width:102,height:42},nextNormal:'GOJO_KICK2',canCancelInto:['GOJO_KICK2','SKILL1','SKILL2','ULTIMATE']},
             GOJO_KICK2:{name:'GOJO_KICK2',startup:8,active:6,recovery:15,damage:62,ultGainAttacker:11,ultGainDefender:6,hitstun:22,blockstun:14,knockbackX:12,knockbackY:-7,knockdown:true,hitstop:8,shake:11,lungeX:6,hitbox:{offsetX:32,offsetY:-94,width:116,height:58},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
-            SKILL1:{name:'SKILL1',startup:7,active:4,recovery:14,cooldown:240,ultGainOnCast:7,projectile:{visualType:'GOJO_PURPLE',speed:18,radius:42,damage:112,ultGainAttacker:12,ultGainDefender:7,hitstun:24,blockstun:14,guardBreak:true,knockbackX:16,knockbackY:-8,knockdown:true,hitstop:9,shake:14}},
+            SKILL1:{name:'SKILL1',startup:7,active:4,recovery:14,cooldown:240,ultGainOnCast:7,projectile:{visualType:'GOJO_PURPLE',speed:18,radius:42,damage:92,ultGainAttacker:9,ultGainDefender:7,hitstun:24,blockstun:14,guardBreak:true,knockbackX:16,knockbackY:-8,knockdown:true,hitstop:9,shake:14}},
             SKILL2:{name:'SKILL2',startup:7,active:4,recovery:14,cooldown:210,ultGainOnCast:6,projectile:{visualType:'GOJO_BLUE',speed:19,radius:30,damage:74,ultGainAttacker:10,ultGainDefender:6,hitstun:19,blockstun:12,guardBreak:true,knockbackX:8,knockbackY:-2,hitstop:6,shake:8}},
             ULTIMATE:{name:'ULTIMATE',ultStyle:'GOJO_DOMAIN',flashFrames:22,startup:8,active:540,recovery:18,cooldown:0,domainDuration:540,domainDefense:0.62}
           }
@@ -2245,7 +2245,7 @@ window.OD_FIREBASE_CONFIG = {
           skillSummary:{normal:'창 휘두르기 → 창 내리찍기 → 창 찌르기',skill1:'화염창 투척: 적중 시 강력한 넉백',skill2:'화염 브레스: 지속 피해 · 적중 피해 비례 회복',ultimate:'고대룡 변신: 앞발 강타 · 포획 급강하 · 회피 가능한 화염 메테오'},
           stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.5,dashSpeed:15.0}, firstNormal:'DRAGON_SWING',
           attacks:{
-            DRAGON_SWING:{name:'DRAGON_SWING',startup:6,active:5,recovery:10,damage:52,ultGainAttacker:7,ultGainDefender:4,hitstun:14,blockstun:10,knockbackX:5.0,hitstop:5,shake:6,hitbox:{offsetX:28,offsetY:-118,width:112,height:48},nextNormal:'DRAGON_SLAM',canCancelInto:['DRAGON_SLAM','SKILL1','SKILL2','ULTIMATE']},
+            DRAGON_SWING:{name:'DRAGON_SWING',startup:6,active:5,recovery:10,damage:36,ultGainAttacker:5,ultGainDefender:4,hitstun:14,blockstun:10,knockbackX:5.0,hitstop:5,shake:6,hitbox:{offsetX:28,offsetY:-118,width:112,height:48},nextNormal:'DRAGON_SLAM',canCancelInto:['DRAGON_SLAM','SKILL1','SKILL2','ULTIMATE']},
             DRAGON_SLAM:{name:'DRAGON_SLAM',startup:9,active:5,recovery:14,damage:76,ultGainAttacker:9,ultGainDefender:5,hitstun:19,blockstun:12,knockbackX:7.5,knockbackY:-2,hitstop:7,shake:9,hitbox:{offsetX:24,offsetY:-130,width:100,height:78},nextNormal:'DRAGON_THRUST',canCancelInto:['DRAGON_THRUST','SKILL1','SKILL2','ULTIMATE']},
             DRAGON_THRUST:{name:'DRAGON_THRUST',startup:5,active:4,recovery:13,damage:88,ultGainAttacker:10,ultGainDefender:6,hitstun:21,blockstun:13,knockbackX:9.5,hitstop:7,shake:9,lungeX:7.5,hitbox:{offsetX:40,offsetY:-112,width:142,height:32},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
             DRAGON_CLAW:{name:'DRAGON_CLAW',startup:8,active:7,recovery:18,damage:128,ultGainAttacker:12,ultGainDefender:7,hitstun:25,blockstun:15,knockbackX:13,knockbackY:-7,knockdown:true,hitstop:10,shake:15,hitbox:{offsetX:24,offsetY:-135,width:148,height:112},nextNormal:'DRAGON_CLAW',canCancelInto:['SKILL1','SKILL2']},
@@ -2326,7 +2326,7 @@ window.OD_FIREBASE_CONFIG = {
             ASTRO_PULSE:{name:'ASTRO_PULSE',startup:5,active:2,recovery:10,damage:0,projectile:{visualType:'ASTRO_PULSE',speed:17.5,radius:20,damage:38,ultGainAttacker:6,ultGainDefender:4,hitstun:12,blockstun:9,knockbackX:0,knockbackY:0,hitstop:3,shake:4},nextNormal:'ASTRO_PULSE',canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
             SKILL1:{name:'SKILL1',skillStyle:'ASTRO_BLACKHOLE',startup:1,active:1,recovery:12,cooldown:420,ultGainOnCast:8,holeDuration:150,holeRadius:138,holeTickDamage:9,holeBurstDamage:58},
             SKILL2:{name:'SKILL2',skillStyle:'ASTRO_JET',startup:1,active:1,recovery:13,cooldown:240,ultGainOnCast:7,invulnFrames:32,dashVelX:14.5,dashVelY:-15.5,flameDuration:24,flameRadius:92,flameDamage:38,burnDuration:90},
-            ULTIMATE:{name:'ULTIMATE',ultStyle:'ASTRO_ORBITAL',startup:42,active:120,recovery:22,cooldown:0,beamWidth:104,beamHeight:1050,tickInterval:8,damagePerTick:17,hitstun:12,knockbackX:4,knockbackY:-2,guardBreak:true,finalDamage:88}
+            ULTIMATE:{name:'ULTIMATE',ultStyle:'ASTRO_ORBITAL',startup:42,active:120,recovery:22,cooldown:0,beamWidth:88,beamHeight:1050,tickInterval:12,damagePerTick:14,hitstun:10,knockbackX:3,knockbackY:-1,guardBreak:true,finalDamage:70}
           }
         },
         F1_DRIVER: {
@@ -2341,7 +2341,23 @@ window.OD_FIREBASE_CONFIG = {
             SKILL2:{name:'SKILL2',startup:1,active:1,recovery:8,cooldown:270,ultGainOnCast:7},
             ULTIMATE:{name:'ULTIMATE',startup:1,active:1,recovery:10,cooldown:0}
           }
+        },        ENGINEER: {
+          id:'ENGINEER',name:'공학자',engName:'ENGINEER',tagline:'전술 드론 · 자동 포탑 · 거대 메카 파일럿',
+          gearSummary:'청록빛 정비복 · 고글 · 공구 벨트 · 기계식 렌치',statBars:{hp:3,speed:3,reach:3},
+          skillSummary:{normal:'기계식 렌치 3연타: 휘두르기 → 역타 → 강력 내려찍기',skill1:'공격 드론 소환: 지속시간 동안 전기탄으로 함께 공격',skill2:'자동 포탑 설치: 설치 충격파 · 자동 사격 · 종료/파괴 폭발',ultimate:'거대 메카 탑승: 주먹 3연타 · 미사일 · 긴급 수리 · 종료 폭발'},
+          stats:{maxHp:1020,walkSpeed:6.0,backWalkSpeed:4.7,dashSpeed:15.0},firstNormal:'ENG_WRENCH1',attacks:{
+            ENG_WRENCH1:{name:'ENG_WRENCH1',startup:5,active:5,recovery:9,damage:28,ultGainAttacker:4,ultGainDefender:4,hitstun:13,blockstun:9,knockbackX:4,hitstop:4,shake:5,lungeX:3,hitbox:{offsetX:28,offsetY:-112,width:88,height:48},nextNormal:'ENG_WRENCH2',canCancelInto:['ENG_WRENCH2','SKILL1','SKILL2','ULTIMATE']},
+            ENG_WRENCH2:{name:'ENG_WRENCH2',startup:6,active:5,recovery:10,damage:36,ultGainAttacker:5,ultGainDefender:5,hitstun:15,blockstun:10,knockbackX:5.5,hitstop:5,shake:7,lungeX:5,hitbox:{offsetX:30,offsetY:-115,width:100,height:50},nextNormal:'ENG_WRENCH3',canCancelInto:['ENG_WRENCH3','SKILL1','SKILL2','ULTIMATE']},
+            ENG_WRENCH3:{name:'ENG_WRENCH3',startup:9,active:6,recovery:17,damage:58,ultGainAttacker:8,ultGainDefender:7,hitstun:23,blockstun:14,knockbackX:12,knockbackY:-7,knockdown:true,hitstop:8,shake:11,lungeX:4,hitbox:{offsetX:25,offsetY:-130,width:96,height:92},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
+            ENG_MECH_PUNCH1:{name:'ENG_MECH_PUNCH1',startup:6,active:5,recovery:10,damage:56,ultGainAttacker:5,ultGainDefender:5,hitstun:15,blockstun:10,knockbackX:6,hitstop:5,shake:7,lungeX:4,hitbox:{offsetX:45,offsetY:-150,width:118,height:70},nextNormal:'ENG_MECH_PUNCH2',canCancelInto:['ENG_MECH_PUNCH2','SKILL1','SKILL2']},
+            ENG_MECH_PUNCH2:{name:'ENG_MECH_PUNCH2',startup:7,active:5,recovery:11,damage:68,ultGainAttacker:6,ultGainDefender:5,hitstun:17,blockstun:11,knockbackX:8,hitstop:6,shake:8,lungeX:5,hitbox:{offsetX:48,offsetY:-150,width:122,height:72},nextNormal:'ENG_MECH_UPPERCUT',canCancelInto:['ENG_MECH_UPPERCUT','SKILL1','SKILL2']},
+            ENG_MECH_UPPERCUT:{name:'ENG_MECH_UPPERCUT',startup:10,active:7,recovery:18,damage:72,ultGainAttacker:9,ultGainDefender:7,hitstun:26,blockstun:15,knockbackX:13,knockbackY:-14,knockdown:true,hitstop:9,shake:14,lungeX:4,hitbox:{offsetX:42,offsetY:-195,width:120,height:125},canCancelInto:['SKILL1','SKILL2']},
+            SKILL1:{name:'SKILL1',skillStyle:'ENG_DRONE',startup:1,active:1,recovery:9,cooldown:480,ultGainOnCast:5,droneDuration:240},
+            SKILL2:{name:'SKILL2',skillStyle:'ENG_TURRET',startup:1,active:1,recovery:11,cooldown:430,ultGainOnCast:5,turretDuration:240,turretHp:180},
+            ULTIMATE:{name:'ULTIMATE',ultStyle:'ENG_MECH',startup:1,active:1,recovery:14,cooldown:0,mechDuration:360,mechHp:330,repair:95,missileDamage:58,explosionDamage:90}
+          }
         },
+
 
 
       }
@@ -9226,7 +9242,51 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
         const patch=(color,stroke='#172033',w=17)=>{ctx.fillStyle=color;ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+shoulderX-w,y+shoulderY+3);ctx.lineTo(x+shoulderX+w,y+shoulderY+3);ctx.lineTo(x+hipX+w*.8,y+hipY+6);ctx.lineTo(x+hipX-w*.8,y+hipY+6);ctx.closePath();ctx.fill();ctx.stroke();};
         const band=(color)=>{line(x+hipX-14,y+hipY,x+hipX+14,y+hipY,color,5);};
         const boot=(foot,color)=>{line(x+foot.x-dir*6,y+foot.y-9,x+foot.x+dir*10,y+foot.y-2,color,7);};
-        if(j==='ASTRONAUT'){
+        if(j==='ENGINEER'){
+          // Outfit is drawn from the exact pose anchors so clothing and stickman limbs cannot drift apart.
+          const teal='#0f766e', dark='#134e4a', gold='#fbbf24', silver='#cbd5e1';
+          ctx.fillStyle=teal;ctx.strokeStyle=dark;ctx.lineWidth=2.4;
+          ctx.beginPath();
+          ctx.moveTo(x+shoulderX-15,y+shoulderY+2);
+          ctx.lineTo(x+shoulderX+15,y+shoulderY+2);
+          ctx.lineTo(x+hipX+13,y+hipY+10);
+          ctx.lineTo(x+hipX-13,y+hipY+10);
+          ctx.closePath();ctx.fill();ctx.stroke();
+          // Chest zipper and safety strips follow the torso center.
+          line(torsoX,y+shoulderY+7,torsoX,y+hipY+5,silver,2);
+          line(x+shoulderX-11,y+shoulderY+12,x+shoulderX+11,y+shoulderY+12,gold,3);
+          line(x+hipX-11,y+hipY+2,x+hipX+11,y+hipY+2,gold,3);
+          // Belt and two small pouches centered at the actual waist.
+          ctx.fillStyle='#78350f';ctx.strokeStyle=gold;ctx.lineWidth=1.5;
+          ctx.fillRect(x+hipX-15,y+hipY+3,30,6);ctx.strokeRect(x+hipX-15,y+hipY+3,30,6);
+          ctx.fillStyle='#92400e';ctx.fillRect(x+hipX-17,y+hipY+7,8,10);ctx.fillRect(x+hipX+9,y+hipY+7,8,10);
+          ctx.strokeStyle=gold;ctx.strokeRect(x+hipX-17,y+hipY+7,8,10);ctx.strokeRect(x+hipX+9,y+hipY+7,8,10);
+          // Sleeve bands are attached to each live hand position.
+          for(const hand of [frontHand,backHand]){
+            const sx=x+shoulderX+(hand.x-shoulderX)*.24, sy=y+shoulderY+(hand.y-shoulderY)*.24;
+            const hx=x+hand.x,hy=y+hand.y;
+            line(sx,sy,hx,hy,teal,7);
+            line(sx,sy,hx,hy,gold,2);
+          }
+          // Small safety helmet follows the head's actual animated anchor.
+          const hx=x+headX,hy=y+headY;
+          ctx.fillStyle=gold;ctx.strokeStyle='#92400e';ctx.lineWidth=2;
+          ctx.beginPath();ctx.arc(hx,hy-2,16,Math.PI,Math.PI*2);ctx.fill();ctx.stroke();
+          ctx.beginPath();ctx.roundRect(hx-20,hy-4,40,5,2);ctx.fill();ctx.stroke();
+          ctx.fillStyle='#fef3c7';ctx.fillRect(hx-2,hy-16,4,8);
+          // Tiny clear safety goggles, not a full mask.
+          ctx.strokeStyle='#475569';ctx.fillStyle='#67e8f9';ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.roundRect(hx-10,hy-1,8,5,1);ctx.roundRect(hx+2,hy-1,8,5,1);ctx.fill();ctx.stroke();
+          // Wrench is locked to the animated forward hand anchor.
+          const wx=x+frontHand.x+dir*7,wy=y+frontHand.y-3;
+          ctx.save();ctx.translate(wx,wy);ctx.rotate((f.state==='ATTACK'&&String(f.attackType||'').startsWith('ENG_WRENCH'))?-dir*.55:-dir*.12);
+          ctx.strokeStyle='#64748b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,13);ctx.lineTo(0,-8);ctx.stroke();
+          ctx.strokeStyle=silver;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,13);ctx.lineTo(0,-8);ctx.stroke();
+          ctx.fillStyle='#94a3b8';ctx.strokeStyle='#334155';ctx.lineWidth=1.5;
+          ctx.beginPath();ctx.moveTo(-7,-10);ctx.lineTo(-8,-16);ctx.lineTo(-4,-21);ctx.lineTo(4,-21);ctx.lineTo(8,-16);ctx.lineTo(7,-10);ctx.closePath();ctx.fill();ctx.stroke();
+          ctx.restore();
+          for(const foot of [frontFoot,backFoot])boot(foot,'#334155');
+        }else if(j==='ASTRONAUT'){
           const white='#f8fafc',blue='#38bdf8',purple='#a855f7',dark='#0f172a';
           // White space suit torso with cyan seams and padded boots.
           ctx.fillStyle=white;ctx.strokeStyle='#94a3b8';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(x+shoulderX-20,y+shoulderY);ctx.lineTo(x+shoulderX+20,y+shoulderY);ctx.lineTo(x+hipX+22,y+hipY+16);ctx.lineTo(x+hipX-22,y+hipY+16);ctx.closePath();ctx.fill();ctx.stroke();
@@ -11550,10 +11610,13 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
         const beam = fighter.getUltimateBeamBox();
         if (!beam) return;
         if(fighter.attacks.ULTIMATE.ultStyle==='ASTRO_ORBITAL'){
-          ctx.save();const pulse=1+Math.sin(fighter.stateTimer*.45)*.08;const x=beam.x+beam.width/2;
-          const grad=ctx.createLinearGradient(x-65,0,x+65,0);grad.addColorStop(0,'rgba(56,189,248,0)');grad.addColorStop(.22,'#38bdf8');grad.addColorStop(.5,'#fff');grad.addColorStop(.78,'#a855f7');grad.addColorStop(1,'rgba(168,85,247,0)');
-          ctx.globalAlpha=.8;ctx.fillStyle=grad;ctx.fillRect(x-65,0,130,CONFIG.GROUND_Y);ctx.globalAlpha=1;ctx.shadowColor='#38bdf8';ctx.shadowBlur=28;ctx.fillStyle='#fff';ctx.fillRect(x-12*pulse,0,24*pulse,CONFIG.GROUND_Y);ctx.shadowColor='#a855f7';ctx.shadowBlur=20;ctx.fillStyle='#c084fc';ctx.fillRect(x-34,0,5,CONFIG.GROUND_Y);ctx.fillRect(x+29,0,5,CONFIG.GROUND_Y);
-          ctx.fillStyle='#e9d5ff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText('← / → 조종',x,38);ctx.restore();return;
+          ctx.save();const pulse=1+Math.sin(fighter.stateTimer*.35)*.05;const x=beam.x+beam.width/2;
+          // Low-cost layered rectangles: avoid per-frame gradients and large canvas shadow passes.
+          ctx.globalAlpha=.22;ctx.fillStyle='#38bdf8';ctx.fillRect(x-42,0,84,CONFIG.GROUND_Y);
+          ctx.globalAlpha=.48;ctx.fillStyle='#a855f7';ctx.fillRect(x-25,0,50,CONFIG.GROUND_Y);
+          ctx.globalAlpha=.9;ctx.fillStyle='#e0f2fe';ctx.fillRect(x-8*pulse,0,16*pulse,CONFIG.GROUND_Y);
+          ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect(x-3,0,6,CONFIG.GROUND_Y);
+          ctx.fillStyle='#e9d5ff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('← / → 조종',x,38);ctx.restore();return;
         }
         ctx.save();
         const pulse = Math.sin(fighter.stateTimer * 0.9) * 8;
@@ -16579,7 +16642,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
         if(this.f1RideTimer<=0){this.vx*=.25;this.f1RideHitCooldown={};VFX.spawnHitSparks(this.x,this.y-30,'#fbbf24',14,1);VFX.spawnFloatingText(this.x,this.y-140,'피트인!','#fbbf24');}
       }
       if(this.f1DriftTimer>0){this.f1DriftTimer--;this.vx*=.72;if(opponent&&!this.f1DriftHit&&Math.abs(opponent.x-this.x)<145&&Math.abs(opponent.y-this.y)<110){this.f1DriftHit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:79,ultGainAttacker:7,ultGainDefender:5,hitstun:20,blockstun:13,knockbackX:13,knockbackY:-5,knockdown:false,hitstop:6,shake:8,direction:this.facing,sourceX:this.x});opponent.f1BurnTimer=120;VFX.spawnHitSparks(opponent.x,opponent.y-30,'#fb923c',24,1.25);VFX.spawnFloatingText(opponent.x,opponent.y-135,'드리프트 화염!','#fb923c');}}
-      if(this.f1DashTimer>0){this.f1DashTimer--;this.vx=this.facing*25;if(this.f1DashTimer%2===0)VFX.spawnAfterimage(this,'#ef4444');if(opponent&&!this.f1DashHit&&Math.abs(opponent.x-this.x)<92&&Math.abs(opponent.y-this.y)<115){this.f1DashHit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:72,ultGainAttacker:8,ultGainDefender:5,hitstun:18,blockstun:12,knockbackX:8,knockbackY:-3,hitstop:5,shake:7,direction:this.facing,sourceX:this.x});VFX.spawnHitSparks(opponent.x,opponent.y-60,'#ef4444',18,1.1);}if(this.f1DashTimer<=0){this.vx*=.25;this.state=this.isGrounded()?'IDLE':'JUMP';this.attackType=null;}}
+      if(this.f1DashTimer>0){this.f1DashTimer--;this.vx=this.facing*25;if(this.f1DashTimer%2===0)VFX.spawnAfterimage(this,'#ef4444');if(opponent&&!this.f1DashHit&&Math.abs(opponent.x-this.x)<92&&Math.abs(opponent.y-this.y)<115){this.f1DashHit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:50,ultGainAttacker:6,ultGainDefender:5,hitstun:18,blockstun:12,knockbackX:8,knockbackY:-3,hitstop:5,shake:7,direction:this.facing,sourceX:this.x});VFX.spawnHitSparks(opponent.x,opponent.y-60,'#ef4444',18,1.1);}if(this.f1DashTimer<=0){this.vx*=.25;this.state=this.isGrounded()?'IDLE':'JUMP';this.attackType=null;}}
       if(this.f1BurnTimer>0){this.f1BurnTimer--;if(this.f1BurnTimer%30===0&&this.f1BurnOwner&&this.f1BurnOwner.hp>0&&this.invulnTimer<=0){COMBAT_ENGINE.applyHit(this.f1BurnOwner,this,{damage:4,isSkill:true,ultGainAttacker:0,ultGainDefender:1,hitstun:0,blockstun:0,knockbackX:0,knockbackY:0,hitstop:0,shake:1,direction:this.f1BurnOwner.facing,sourceX:this.f1BurnOwner.x});}if(this.f1BurnTimer<=0)this.f1BurnOwner=null;}
       return result;
     };
@@ -16607,7 +16670,8 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
 
   const syncKeyRe=/(ult|ultimate|form|buff|shield|charge|rain|coin|clone|ghost|soul|minion|meteor|domain|stop|palm|banner|ship|strike|mark|ammo|step|reload|heaven|awaken|rage|slow|freeze|ride|sleigh|bombard|execute|scythe|trap|bomb|echo|storedDamage|kraken|warning|impact|rainstorm|raindrop|dodge|pierce|barrier|aura|revert|sword|root|invuln|customStun|hitstun|knockdown|pastor|necro|dragon|mafia|timeMage|tkd|werewolf|song|poseidon|pirate|hunter|gamble|astro|blackhole|jetpack|orbital|laser|burn|samurai|viking|taoist|knight|angler|fish)/i;
   const excluded=new Set(['id','jobId','job','name','attacks','controls','opponent','state','stateTimer','attackType','hp','maxHp','ultGainAttacker','ultGainDefender','x','y','vx','vy','facing','walkSpeed','backWalkSpeed','dashSpeed','gravity','projectiles','cooldowns']);
-  const MAX_KEYS=16, MAX_ARRAY=12, MAX_OBJECT_KEYS=10, MAX_DEPTH=2, MAX_BYTES=2600;
+  const MAX_KEYS=24, MAX_ARRAY=12, MAX_OBJECT_KEYS=10, MAX_DEPTH=2, MAX_BYTES=3200;
+  const visualPriority=['astroHoleTimer','astroHoleX','astroHoleY','astroFlameTimer','astroFlameX','astroFlameY','astroUltLaserX','astroUltFinalDone','ultimateTickTimer','astroBurnTimer','astroBurnOwner'];
   function encode(v,depth){
     if(v==null||typeof v==='string'||typeof v==='boolean')return v;
     if(typeof v==='number')return Number.isFinite(v)?Math.round(v*100)/100:0;
@@ -16630,8 +16694,8 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
   }
   function packTransient(f){
     const ux={},keys=[];let byteBudget=0;
-    for(const k of Object.keys(f||{}).sort((a,b)=>Number(b.startsWith('angler'))-Number(a.startsWith('angler')))){
-      if(excluded.has(k)||k==='pastorCrosses'||!syncKeyRe.test(k))continue;
+    for(const k of [...visualPriority.filter(k=>Object.prototype.hasOwnProperty.call(f||{},k)),...Object.keys(f||{}).sort((a,b)=>Number(b.startsWith('angler'))-Number(a.startsWith('angler')))]){
+      if(keys.includes(k)||excluded.has(k)||k==='pastorCrosses'||!syncKeyRe.test(k))continue;
       if(keys.length>=MAX_KEYS)break;
       let value;try{value=encode(f[k],0);}catch(e){continue;}
       if(value===undefined)continue;
@@ -16943,8 +17007,8 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
   DRILL_JAB:{name:'DRILL_JAB',startup:4,active:4,recovery:9,damage:45,ultGainAttacker:6,ultGainDefender:4,hitstun:13,blockstun:9,knockbackX:3,hitstop:4,shake:5,lungeX:3,hitbox:{offsetX:34,offsetY:-112,width:94,height:46},nextNormal:'DRILL_GRIND',canCancelInto:['DRILL_GRIND','SKILL1','SKILL2','ULTIMATE']},
   DRILL_GRIND:{name:'DRILL_GRIND',startup:5,active:12,recovery:13,damage:12,ultGainAttacker:2,ultGainDefender:1,hitstun:7,blockstun:6,knockbackX:0,hitstop:2,shake:2,lungeX:5,hitbox:{offsetX:42,offsetY:-112,width:110,height:52},nextNormal:'DRILL_UPPER',canCancelInto:['DRILL_UPPER','SKILL1','SKILL2','ULTIMATE']},
   DRILL_UPPER:{name:'DRILL_UPPER',startup:8,active:5,recovery:32,damage:92,ultGainAttacker:12,ultGainDefender:7,hitstun:26,blockstun:14,knockbackX:9,knockbackY:-13,knockdown:true,hitstop:8,shake:11,lungeX:7,hitbox:{offsetX:34,offsetY:-148,width:100,height:100},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
-  SKILL1:{name:'SKILL1',skillStyle:'DRILL_BURROW',startup:1,active:1,recovery:8,cooldown:480,ultGainOnCast:7},
-  SKILL2:{name:'SKILL2',skillStyle:'DRILL_ROCKET',startup:1,active:1,recovery:16,cooldown:240,ultGainOnCast:6},
+  SKILL1:{name:'SKILL1',skillStyle:'DRILL_BURROW',startup:1,active:1,recovery:8,cooldown:420,ultGainOnCast:7},
+  SKILL2:{name:'SKILL2',skillStyle:'DRILL_ROCKET',startup:1,active:1,recovery:16,cooldown:210,ultGainOnCast:6},
   ULTIMATE:{name:'ULTIMATE',ultStyle:'DRILL_BREAKER',startup:1,active:1,recovery:22}
  }};
  const pal0=RENDERER.drawCharacterSelect; // palette handled by class render overlay
@@ -16953,8 +17017,8 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
  Fighter.prototype.startAttack=function(type,ps){
   if(this.jobId==='DRILLER'){
    if(type==='SKILL1'&&this.drillBurrowTimer>0){this.drillEmerge(this.opponent);return;}
-   if(type==='SKILL1'){if(this.cooldowns.SKILL1>0)return;this.cooldowns.SKILL1=480;this.drillBurrowTimer=750;this.drillPhase='burrow';this.drillBurrowAge=0;this.drillHitDone=false;this.state='IDLE';this.attackType=null;this.vx=0;this.vy=0;this.invulnTimer=Math.max(this.invulnTimer||0,750);VFX.spawnDust(this.x,CONFIG.GROUND_Y,0);VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-10,C,20,1);VFX.spawnFloatingText(this.x,this.y-160,'땅굴 잠복! C 재입력으로 기습','#fcd34d');AUDIO.sfxGroundSlam();return;}
-   if(type==='SKILL2'){if(this.cooldowns.SKILL2>0)return;this.cooldowns.SKILL2=240;this.drillRocketTimer=42;this.drillRocketHitCooldown=0;this.drillRocketWallHit=false;this.drillPhase='rocket';this.state='DASH';this.attackType='DRILL_ROCKET';this.stateTimer=0;this.vx=this.facing*24;this.vy=0;this.attackHasHit=false;VFX.spawnHitSparks(this.x-this.facing*35,this.y-95,C,18,1);VFX.spawnFloatingText(this.x,this.y-175,'로켓 드릴 돌진!','#fbbf24');AUDIO.sfxUppercut();return;}
+   if(type==='SKILL1'){if(this.cooldowns.SKILL1>0)return;this.cooldowns.SKILL1=420;this.drillBurrowTimer=750;this.drillPhase='burrow';this.drillBurrowAge=0;this.drillHitDone=false;this.state='IDLE';this.attackType=null;this.vx=0;this.vy=0;this.invulnTimer=Math.max(this.invulnTimer||0,750);VFX.spawnDust(this.x,CONFIG.GROUND_Y,0);VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-10,C,20,1);VFX.spawnFloatingText(this.x,this.y-160,'땅굴 잠복! C 재입력으로 기습','#fcd34d');AUDIO.sfxGroundSlam();return;}
+   if(type==='SKILL2'){if(this.cooldowns.SKILL2>0)return;this.cooldowns.SKILL2=210;this.drillRocketTimer=42;this.drillRocketHitCooldown=0;this.drillRocketWallHit=false;this.drillPhase='rocket';this.state='DASH';this.attackType='DRILL_ROCKET';this.stateTimer=0;this.vx=this.facing*24;this.vy=0;this.attackHasHit=false;VFX.spawnHitSparks(this.x-this.facing*35,this.y-95,C,18,1);VFX.spawnFloatingText(this.x,this.y-175,'로켓 드릴 돌진!','#fbbf24');AUDIO.sfxUppercut();return;}
    if(type==='ULTIMATE'){if(this.ult<CONFIG.MAX_ULT)return;this.ult=0;this.drillUltTimer=42;this.drillUltHitCooldown=0;this.drillRockTimer=0;this.drillRockHits=0;this.drillRockSeed=Math.floor(Math.random()*100000);this.drillPhase='ultdash';this.state='DASH';this.attackType='DRILL_BREAKER';this.stateTimer=0;this.vx=this.facing*28;this.vy=0;this.invulnTimer=0;this.drillArmor=true;VFX.triggerScreenFlash('#fbbf24',.38);VFX.triggerShake(15);VFX.spawnFloatingText(this.x,this.y-190,'기가 드릴 브레이커!!','#fff7ed');VFX.spawnHitSparks(this.x,this.y-100,'#fff7ad',26,1.5);AUDIO.sfxUltimateFlash();return;}
   }
   return start0.call(this,type,ps);
@@ -17314,16 +17378,20 @@ body.sf-charselect #sfQuickMain{display:block!important}
  $('sfFriendsBtn').onclick=()=>friendsModal.classList.add('show');
  $('friendsClose').onclick=()=>friendsModal.classList.remove('show');
  friendsModal.addEventListener('click',e=>{if(e.target===friendsModal)friendsModal.classList.remove('show')});
- let db=null,uid=null,friendCode='',friendData={};
+ let db=null,uid=null,friendCode='',friendData={},presenceData={},presenceListeners={},friendsListener=null,ownPresenceRef=null,connectedListener=null;
  const status=m=>{$('friendStatus').textContent=m};
  function makeCode(){return Math.random().toString(36).slice(2,6).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();}
  function path(p){return db.ref(p)}
  function lookup(code){return path('friendCodes').orderByValue().equalTo(code).limitToFirst(1).once('value').then(s=>{let found=null;s.forEach(x=>found=x.key);return found;});}
- function render(){const list=$('friendList');list.innerHTML='';Object.entries(friendData).forEach(([fid,f])=>{const row=document.createElement('div');row.className='friendrow';row.textContent=f.name||'플레이어';list.appendChild(row)});if(!Object.keys(friendData).length)list.textContent='아직 친구가 없습니다.'}
+ function stopPresenceListeners(){Object.entries(presenceListeners).forEach(([fid,fn])=>{try{path('presence/'+fid).off('value',fn)}catch(e){}});presenceListeners={};presenceData={};}
+ function watchFriendPresence(){stopPresenceListeners();Object.keys(friendData||{}).forEach(fid=>{const ref=path('presence/'+fid);const fn=s=>{const v=s.val();presenceData[fid]=!!(v&&v.online===true);render();};presenceListeners[fid]=fn;ref.on('value',fn);});}
+ function render(){const list=$('friendList');list.innerHTML='';Object.entries(friendData).forEach(([fid,f])=>{const row=document.createElement('div');row.className='friendrow';row.style.display='flex';row.style.alignItems='center';row.style.justifyContent='space-between';row.style.gap='10px';const name=document.createElement('span');name.textContent=f.name||'플레이어';const badge=document.createElement('span');badge.style.cssText='font-size:12px;font-weight:700;white-space:nowrap;';const online=presenceData[fid]===true;badge.textContent=online?'🟢 온라인':'⚫ 오프라인';badge.style.color=online?'#4ade80':'#94a3b8';row.append(name,badge);list.appendChild(row)});if(!Object.keys(friendData).length)list.textContent='아직 친구가 없습니다.'}
  $('copyFriendCode').onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(friendCode).then(()=>status('코드 복사 완료!')).catch(()=>status('복사 실패: 코드를 직접 선택해 복사해 주세요.'));};
- $('addFriendBtn').onclick=async()=>{const code=$('friendCodeInput').value.trim().toUpperCase();if(!code||code===friendCode){status('올바른 친구 코드를 입력해 주세요.');return;}status('친구 코드 확인 중...');try{const other=await lookup(code);if(!other){status('친구 코드를 찾지 못했습니다.');return;}if(other===uid){status('자기 자신은 추가할 수 없습니다.');return;}const snap=await path('userProfiles/'+other).once('value'),op=snap.val()||{},myname=window.OD.auth.label(window.OD.auth.current());await path('friends/'+uid+'/'+other).set({uid:other,name:op.name||'플레이어',addedAt:firebase.database.ServerValue.TIMESTAMP});await path('friends/'+other+'/'+uid).set({uid:uid,name:myname,addedAt:firebase.database.ServerValue.TIMESTAMP});$('friendCodeInput').value='';status('친구 추가 완료!');}catch(e){console.error(e);status('친구 추가 실패: Firebase 규칙/연결을 확인하세요.')}};
- function init(user){uid=user.uid;db=firebase.database();$('sfFriendsBtn').style.display='block';const name=window.OD.auth.label(user);const prof=path('userProfiles/'+uid);prof.once('value').then(s=>{const v=s.val()||{};friendCode=v.friendCode||makeCode();prof.update({name,friendCode});path('friendCodes/'+uid).set(friendCode);$('myFriendCode').textContent=friendCode;}).catch(()=>status('친구 코드 저장 실패: Firebase 규칙을 확인하세요.'));path('friends/'+uid).on('value',s=>{friendData=s.val()||{};render()});}
- function logout(){uid=null;db=null;friendCode='';friendData={};$('sfFriendsBtn').style.display='none';$('friendList').textContent='';$('myFriendCode').textContent='로그인 필요';}
+ $('addFriendBtn').onclick=async()=>{const code=$('friendCodeInput').value.trim().toUpperCase();if(!code||code===friendCode){status('올바른 친구 코드를 입력해 주세요.');return;}status('친구 코드 확인 중...');try{const other=await lookup(code);if(!other){status('친구 코드를 찾지 못했습니다.');return;}if(other===uid){status('자기 자신은 추가할 수 없습니다.');return;}if(friendData[other]){status('이미 추가된 친구입니다.');return;}const snap=await path('userProfiles/'+other).once('value'),op=snap.val()||{},myname=window.OD.auth.label(window.OD.auth.current());await path('friends/'+uid+'/'+other).set({uid:other,name:op.name||'플레이어',addedAt:firebase.database.ServerValue.TIMESTAMP});await path('friends/'+other+'/'+uid).set({uid:uid,name:myname,addedAt:firebase.database.ServerValue.TIMESTAMP});$('friendCodeInput').value='';status('친구 추가 완료!');}catch(e){console.error('friend add error',e);status('친구 추가 실패: '+(e.code||e.message||'Firebase 오류'));}};
+ function init(user){if(uid===user.uid)return;logout();uid=user.uid;db=firebase.database();$('sfFriendsBtn').style.display='block';const name=window.OD.auth.label(user);const prof=path('userProfiles/'+uid);prof.once('value').then(s=>{const v=s.val()||{};friendCode=v.friendCode||makeCode();return prof.update({name,friendCode}).then(()=>path('friendCodes/'+uid).set(friendCode)).then(()=>{$('myFriendCode').textContent=friendCode;});}).catch(e=>{console.error('friend profile error',e);status('친구 코드 저장 실패: '+(e.code||e.message||'Firebase 오류'));});
+ ownPresenceRef=path('presence/'+uid);connectedListener=s=>{if(s.val()===true&&uid){ownPresenceRef.onDisconnect().remove().then(()=>ownPresenceRef.set({online:true,lastSeen:firebase.database.ServerValue.TIMESTAMP})).catch(e=>console.error('presence setup',e));}};path('.info/connected').on('value',connectedListener);
+ friendsListener=s=>{friendData=s.val()||{};watchFriendPresence();render();};path('friends/'+uid).on('value',friendsListener);}
+ function logout(){if(db&&uid){try{if(friendsListener)path('friends/'+uid).off('value',friendsListener);if(connectedListener)path('.info/connected').off('value',connectedListener);if(ownPresenceRef)ownPresenceRef.remove();}catch(e){}}stopPresenceListeners();uid=null;db=null;friendCode='';friendData={};friendsListener=null;connectedListener=null;ownPresenceRef=null;$('sfFriendsBtn').style.display='none';$('friendList').textContent='';$('myFriendCode').textContent='로그인 필요';}
  if(window.firebase&&firebase.auth&&window.OD&&OD.auth)firebase.auth().onAuthStateChanged(user=>user?init(user):logout());
 })();
 </script>
@@ -17527,13 +17595,13 @@ drawDragonKnightEffects=function(ctx,g){
  if(!CONFIG.JOB_ORDER.includes(ID)) CONFIG.JOB_ORDER.push(ID);
  const atk=(name,damage,startup,active,recovery,width,height,knockX,knockY,next)=>({name,damage,startup,active,recovery,ultGainAttacker:6,ultGainDefender:4,hitstun:14,blockstun:9,knockbackX:knockX,knockbackY:knockY||0,hitstop:4,shake:5,hitbox:{offsetX:22,offsetY:-112,width,height},nextNormal:next,canCancelInto:[...(next?[next]:[]),'SKILL1','SKILL2','ULTIMATE']});
  CONFIG.JOBS[ID]={id:ID,name:'세계수',engName:'WORLD TREE',tagline:'생명의 뿌리로 전장을 숲으로 바꾸는 수호자',gearSummary:'나무껍질 갑옷 · 가지 왕관 · 초록 생명석',statBars:{hp:4,speed:3,reach:4},skillSummary:{normal:'나뭇가지 베기 → 베기 → 뿌리 띄우기 → 내려찍기',skill1:'대지의 뿌리: 물결처럼 울렁이는 뿌리 파도',skill2:'잎의 폭풍: 초록 잎 연속 원거리 발사',ultimate:'세계수 강림: 배경 변화 · 광역 뿌리 · 속박 · 자연의 가호 보호막'},stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.55,dashSpeed:14.5},firstNormal:'WT_BRANCH1',attacks:{
- WT_BRANCH1:atk('WT_BRANCH1',35,5,5,12,95,46,4,0,'WT_BRANCH2'),
- WT_BRANCH2:atk('WT_BRANCH2',40,6,5,13,108,50,5,0,'WT_UPROOT'),
- WT_UPROOT:atk('WT_UPROOT',48,7,6,14,88,58,3,-8,'WT_SLAM'),
- WT_SLAM:{...atk('WT_SLAM',70,9,6,21,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
- SKILL1:{name:'SKILL1',skillStyle:'WORLD_ROOT_WAVE',startup:8,active:1,recovery:24,cooldown:300,ultGainOnCast:6,damage:65,hitstun:21,blockstun:12,knockbackX:7,knockbackY:-8,hitstop:5,shake:8,hitbox:{offsetX:25,offsetY:-90,width:80,height:100}},
- SKILL2:{name:'SKILL2',skillStyle:'WORLD_LEAF_VOLLEY',startup:7,active:1,recovery:22,cooldown:250,ultGainOnCast:5,damage:18,projectile:{visualType:'WORLD_LEAF',speed:11.6,vy:0,radius:15,damage:18,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.4,knockbackY:-1,hitstop:3,shake:3}},
- ULTIMATE:{name:'ULTIMATE',ultStyle:'WORLD_TREE',startup:8,active:1,recovery:20,cooldown:0,ultGainOnCast:0,damage:75,hitstun:24,blockstun:13,knockbackX:9,knockbackY:-11,hitstop:6,shake:12,hitbox:{offsetX:0,offsetY:-105,width:CONFIG.WIDTH,height:200}}
+ WT_BRANCH1:atk('WT_BRANCH1',42,5,5,12,95,46,4,0,'WT_BRANCH2'),
+ WT_BRANCH2:atk('WT_BRANCH2',48,6,5,13,108,50,5,0,'WT_UPROOT'),
+ WT_UPROOT:atk('WT_UPROOT',58,7,6,14,88,58,3,-8,'WT_SLAM'),
+ WT_SLAM:{...atk('WT_SLAM',88,9,6,21,100,108,11,-7,null),knockdown:true,hitstop:7,shake:9},
+ SKILL1:{name:'SKILL1',skillStyle:'WORLD_ROOT_WAVE',startup:8,active:1,recovery:20,cooldown:230,ultGainOnCast:7,damage:88,hitstun:21,blockstun:12,knockbackX:7,knockbackY:-8,hitstop:5,shake:8,hitbox:{offsetX:25,offsetY:-90,width:80,height:100}},
+ SKILL2:{name:'SKILL2',skillStyle:'WORLD_LEAF_VOLLEY',startup:7,active:1,recovery:17,cooldown:190,ultGainOnCast:6,damage:26,projectile:{visualType:'WORLD_LEAF',speed:12.4,vy:0,radius:16,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.4,knockbackY:-1,hitstop:3,shake:3}},
+ ULTIMATE:{name:'ULTIMATE',ultStyle:'WORLD_TREE',startup:8,active:1,recovery:20,cooldown:0,ultGainOnCast:0,damage:90,hitstun:24,blockstun:13,knockbackX:9,knockbackY:-11,hitstop:6,shake:12,hitbox:{offsetX:0,offsetY:-105,width:CONFIG.WIDTH,height:200}}
  }};
  const start0=Fighter.prototype.startAttack, update0=Fighter.prototype.update;
  const resetRound0=Fighter.prototype.resetForRound;
@@ -17554,7 +17622,7 @@ drawDragonKnightEffects=function(ctx,g){
      this.cooldowns.SKILL2=this.attacks.SKILL2.cooldown;this.gainUlt(6);
      this.wtLeafVolley={timer:0,shot:0,shots:7};VFX.spawnFloatingText(this.x,this.y-164,'잎의 폭풍','#a7f3d0');AUDIO.sfxWindGust();
    }else if(type==='ULTIMATE'){
-     this.ult=0;this.wtUltTimer=360;this.wtShieldHp=180;this.wtShieldMax=180;this.wtRoundBless=true;this.wtRootWarnings=[];this.wtUltWave={timer:0,hit:false};
+     this.ult=0;this.wtUltTimer=360;this.wtShieldHp=200;this.wtShieldMax=200;this.wtRoundBless=true;this.wtRootWarnings=[];this.wtUltWave={timer:0,hit:false};
      this.wtRootWarnings=[];for(let i=0;i<9;i++){this.wtRootWarnings.push({x:CONFIG.STAGE_LEFT+95+i*(CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT-190)/8,delay:48+i*7,erupt:0,hit:false});}
      VFX.triggerScreenFlash('#86efac',0.28);VFX.triggerShake(12);VFX.spawnFloatingText(this.x,this.y-195,'🌳 세계수 강림 · 자연의 가호','#bbf7d0');VFX.shockwaves.push({x:this.x,y:this.y-90,radius:24,maxRadius:CONFIG.WIDTH*.75,life:35,maxLife:35,color:'#4ade80'});AUDIO.sfxUltimateFlash();
    }
@@ -17565,11 +17633,11 @@ drawDragonKnightEffects=function(ctx,g){
    if(opponent&&opponent.wtBoundTimer>0)opponent.wtBoundTimer--;
    if(this.wtWave){const w=this.wtWave;w.timer++;w.distance=Math.min(w.maxDistance,w.timer*17.5);
      // Each root segment visibly rises, falls, then the next segment surges forward like a traveling ground wave.
-     if(opponent&&opponent.hp>0&&!w.hit&&Math.abs(opponent.x-(this.x+w.facing*w.distance))<138&&Math.abs(opponent.y-(CONFIG.GROUND_Y-85))<220&&opponent.invulnTimer<=0){w.hit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:65,isSkill:true,ultGainAttacker:6,ultGainDefender:4,hitstun:22,blockstun:12,knockbackX:7,knockbackY:-9,hitstop:5,shake:8,direction:w.facing,sourceX:this.x+w.facing*w.distance,isHeavy:true,rootDuration:0});}
+     if(opponent&&opponent.hp>0&&!w.hit&&Math.abs(opponent.x-(this.x+w.facing*w.distance))<138&&Math.abs(opponent.y-(CONFIG.GROUND_Y-85))<220&&opponent.invulnTimer<=0){w.hit=true;COMBAT_ENGINE.applyHit(this,opponent,{damage:88,isSkill:true,ultGainAttacker:7,ultGainDefender:5,hitstun:22,blockstun:12,knockbackX:7,knockbackY:-9,hitstop:5,shake:8,direction:w.facing,sourceX:this.x+w.facing*w.distance,isHeavy:true,rootDuration:0});}
      if(w.timer>48||w.distance>=w.maxDistance)this.wtWave=null;}
-   if(this.wtLeafVolley){const v=this.wtLeafVolley;v.timer++;if(v.timer>=6&&v.shot<v.shots){v.timer=0;v.shot++;const spread=(v.shot-4)*0.055;const spec={visualType:'WORLD_LEAF',speed:11.6,vy:Math.sin(spread)*11,radius:14,damage:18,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.5,knockbackY:-1,hitstop:3,shake:3};const p=new Projectile(this,this.x+this.facing*35,this.y-115,this.facing,spec,true);p.vy=Math.sin(spread)*12;p.gravity=0;projectiles.push(p);for(let k=0;k<3;k++)VFX.particles.push({x:this.x+this.facing*22,y:this.y-116,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:15,maxLife:15,size:4,color:LIGHT});}if(v.shot>=v.shots)this.wtLeafVolley=null;}
-   if(this.wtUltTimer>0){this.wtUltTimer--;if(this.wtUltWave){this.wtUltWave.timer++;const u=this.wtUltWave;if(!u.hit&&u.timer>=5&&opponent&&opponent.hp>0){u.hit=true;opponent.invulnTimer=0;opponent.wtBoundTimer=0;COMBAT_ENGINE.applyHit(this,opponent,{damage:80,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:16,knockbackX:18,knockbackY:-19,hitstop:10,shake:20,direction:opponent.x>=this.x?1:-1,sourceX:this.x,isHeavy:true,forceKnockback:true});VFX.spawnFloatingText(opponent.x,opponent.y-175,'세계수 대지 강타!','#bbf7d0');}if(u.timer>25)this.wtUltWave=null;}
-     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<22){root.erupt++;if(root.erupt===8&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<85&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=70;COMBAT_ENGINE.applyHit(this,opponent,{damage:35,isSkill:true,rootDuration:70,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===8){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
+   if(this.wtLeafVolley){const v=this.wtLeafVolley;v.timer++;if(v.timer>=6&&v.shot<v.shots){v.timer=0;v.shot++;const spread=(v.shot-4)*0.055;const spec={visualType:'WORLD_LEAF',speed:12.4,vy:Math.sin(spread)*12,radius:15,damage:26,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:7,knockbackX:3.5,knockbackY:-1,hitstop:3,shake:3};const p=new Projectile(this,this.x+this.facing*35,this.y-115,this.facing,spec,true);p.vy=Math.sin(spread)*12;p.gravity=0;projectiles.push(p);for(let k=0;k<3;k++)VFX.particles.push({x:this.x+this.facing*22,y:this.y-116,vx:(Math.random()-.5)*3,vy:-Math.random()*2,life:15,maxLife:15,size:4,color:LIGHT});}if(v.shot>=v.shots)this.wtLeafVolley=null;}
+   if(this.wtUltTimer>0){this.wtUltTimer--;if(this.wtUltWave){this.wtUltWave.timer++;const u=this.wtUltWave;if(!u.hit&&u.timer>=5&&opponent&&opponent.hp>0){u.hit=true;opponent.invulnTimer=0;opponent.wtBoundTimer=0;COMBAT_ENGINE.applyHit(this,opponent,{damage:105,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:16,knockbackX:18,knockbackY:-19,hitstop:10,shake:20,direction:opponent.x>=this.x?1:-1,sourceX:this.x,isHeavy:true,forceKnockback:true});VFX.spawnFloatingText(opponent.x,opponent.y-175,'세계수 대지 강타!','#bbf7d0');}if(u.timer>25)this.wtUltWave=null;}
+     for(const root of this.wtRootWarnings){root.delay--;if(root.delay<=0&&root.erupt<22){root.erupt++;if(root.erupt===8&&!root.hit&&opponent&&opponent.hp>0&&Math.abs(opponent.x-root.x)<62&&Math.abs(opponent.y-(CONFIG.GROUND_Y-90))<85&&opponent.invulnTimer<=0){root.hit=true;opponent.wtBoundTimer=110;COMBAT_ENGINE.applyHit(this,opponent,{damage:48,isSkill:true,rootDuration:110,ultGainAttacker:2,ultGainDefender:4,hitstun:16,blockstun:11,knockbackX:2.8,knockbackY:-6,hitstop:4,shake:6,direction:opponent.x>=root.x?1:-1,sourceX:root.x,isHeavy:false});VFX.spawnFloatingText(opponent.x,opponent.y-170,'뿌리 속박!','#86efac');}if(root.erupt===8){VFX.spawnHitSparks(root.x,CONFIG.GROUND_Y-22,GREEN,16,1);VFX.triggerShake(4);}}}
      if(this.wtUltTimer%5===0){VFX.particles.push({x:this.x+(Math.random()-.5)*90,y:this.y-35-Math.random()*120,vx:(Math.random()-.5)*2,vy:-2.1-Math.random()*2,life:24,maxLife:24,size:4+Math.random()*3,color:Math.random()>.5?GREEN:LIGHT});}
      if(this.wtUltTimer===0){this.wtShieldHp=0;this.wtRootWarnings=[];this.wtUltWave=null;VFX.spawnFloatingText(this.x,this.y-160,'자연의 가호 종료','#86efac');}
    }
@@ -17585,7 +17653,7 @@ drawDragonKnightEffects=function(ctx,g){
      if(absorbed>=raw)return {connected:true,guarded:true};
      info={...info,damage:raw-absorbed};
    }
-   if(defender&&defender.jobId===ID&&defender.wtRoundBless)info={...info,damage:Math.round((info.damage||0)*.80)};
+   if(defender&&defender.jobId===ID&&defender.wtRoundBless)info={...info,damage:Math.round((info.damage||0)*.72)};
    return hit0.call(this,attacker,defender,info);
  };
  // A dramatic World Tree arena replaces the normal stage only while its ultimate is active.
@@ -17703,5 +17771,83 @@ drawDragonKnightEffects=function(ctx,g){
    if(f.wtShieldHp>0){const bx=f.x-48,by=f.y-205,bw=96,bh=11;ctx.save();ctx.fillStyle='rgba(2,10,5,.82)';ctx.fillRect(bx-3,by-3,bw+6,bh+6);ctx.fillStyle='#164b2a';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#71f08b';ctx.fillRect(bx,by,bw*Math.max(0,f.wtShieldHp/f.wtShieldMax),bh);ctx.strokeStyle='#c6ffc3';ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#d7ffd2';ctx.shadowColor='#42e879';ctx.shadowBlur=8;ctx.fillText(`자연 보호막 ${Math.ceil(f.wtShieldHp)}/${f.wtShieldMax}`,f.x,by-7);ctx.restore();}
    ctx.restore();
  };
+})();
+</script>
+<script>
+/* ENGINEER character extension: self-contained combat/visual additions; no online networking code changed. */
+(function(){
+'use strict';
+const ID='ENGINEER', C=CONFIG.JOBS[ID], baseReset=Fighter.prototype.resetForRound, baseStart=Fighter.prototype.startAttack, baseUpdate=Fighter.prototype.update, baseDrawFighter=RENDERER.drawFighter;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+Fighter.prototype.resetForRound=function(x,f){baseReset.call(this,x,f);if(this.jobId===ID){this.engDroneTimer=0;this.engDroneTick=0;this.engDroneX=this.x;this.engDroneY=this.y-165;this.engTurret=null;this.engMechTimer=0;this.engMechHp=0;this.engMechMaxHp=0;this.engMechRepairUsed=false;this.engMissiles=[];this.firstNormal='ENG_WRENCH1';}};
+function engBurst(owner,x,y,radius,damage,knock){const enemy=owner.opponent;if(!enemy||enemy.hp<=0)return;const d=Math.hypot(enemy.x-x,(enemy.y-90));if(d>radius)return;const dir=enemy.x>=x?1:-1;COMBAT_ENGINE.applyHit(owner,enemy,{damage,isSkill:true,ultGainAttacker:0,ultGainDefender:7,hitstun:22,blockstun:14,knockbackX:knock*(1-d/radius*.35),knockbackY:-7,knockdown:true,guardBreak:false,hitstop:9,shake:14,direction:dir,sourceX:x,isHeavy:true});}
+Fighter.prototype.startAttack=function(type,projectiles){if(this.jobId!==ID)return baseStart.call(this,type,projectiles);const a=this.attacks;
+ if(type==='SKILL1'&&!this.engMechTimer){if(this.cooldowns.SKILL1>0)return;this.cooldowns.SKILL1=a.SKILL1.cooldown;this.engDroneTimer=a.SKILL1.droneDuration;this.engDroneTick=0;this.engDroneX=this.x-this.facing*60;this.engDroneY=this.y-170;this.gainUlt(a.SKILL1.ultGainOnCast||7);VFX.triggerScreenFlash('#67e8f9',.12);VFX.spawnHitSparks(this.x,this.y-125,'#a5f3fc',18,1);VFX.spawnFloatingText(this.x,this.y-185,'TACTICAL DRONE ONLINE','#67e8f9');AUDIO.sfxWindGust();return;}
+ if(type==='SKILL2'&&!this.engMechTimer){if(this.cooldowns.SKILL2>0)return;this.cooldowns.SKILL2=a.SKILL2.cooldown;const tx=clamp(this.x+this.facing*150,CONFIG.STAGE_LEFT+95,CONFIG.STAGE_RIGHT-95);this.engTurret={x:tx,y:CONFIG.GROUND_Y-48,timer:a.SKILL2.turretDuration,hp:a.SKILL2.turretHp,maxHp:a.SKILL2.turretHp,tick:0,ownerId:this.id};this.gainUlt(a.SKILL2.ultGainOnCast||8);engBurst(this,tx,CONFIG.GROUND_Y-40,175,12,12);VFX.triggerScreenFlash('#f59e0b',.16);VFX.shockwaves.push({x:tx,y:CONFIG.GROUND_Y-8,radius:16,maxRadius:160,life:22,maxLife:22,color:'#f59e0b'});VFX.spawnHitSparks(tx,CONFIG.GROUND_Y-55,'#fde68a',24,1.2);VFX.spawnFloatingText(tx,CONFIG.GROUND_Y-150,'SENTRY DEPLOYED','#fbbf24');AUDIO.sfxHitHeavy();return;}
+ if(type==='ULTIMATE'&&!this.engMechTimer){if(this.ult<100)return;this.ult=0;this.engMechTimer=a.ULTIMATE.mechDuration;this.engMechHp=this.engMechMaxHp=a.ULTIMATE.mechHp;this.engMechRepairUsed=false;this.engMissiles=[];this.firstNormal='ENG_MECH_PUNCH1';this.cooldowns.SKILL1=0;this.cooldowns.SKILL2=0;this.invulnTimer=22;this.vx=0;VFX.triggerSuperFlash('#38bdf8','MECHA OVERDRIVE');VFX.triggerScreenFlash('#22d3ee',.42);VFX.shockwaves.push({x:this.x,y:this.y-80,radius:18,maxRadius:170,life:28,maxLife:28,color:'#22d3ee'});VFX.spawnHitSparks(this.x,this.y-95,'#67e8f9',34,1.5);VFX.spawnFloatingText(this.x,this.y-205,'MECHA OVERDRIVE!','#a5f3fc');AUDIO.sfxUltimateFlash();return;}
+ if(this.engMechTimer>0&&type==='SKILL1'){if(this.cooldowns.SKILL1>0)return;this.cooldowns.SKILL1=210;this.gainUlt(4);const target=this.opponent;const tx=target?target.x:this.x+this.facing*300;for(let n=0;n<4;n++){this.engMissiles.push({x:this.x+this.facing*80,y:this.y-190-n*13,tx:clamp(tx+(n-1.5)*38,CONFIG.STAGE_LEFT+30,CONFIG.STAGE_RIGHT-30),ty:target?target.y-90:CONFIG.GROUND_Y-95,delay:n*5,life:42,damage:a.ULTIMATE.missileDamage-8+n*2,hit:false});}VFX.spawnFloatingText(this.x,this.y-205,'MISSILE SALVO!','#fb923c');VFX.triggerScreenFlash('#fb923c',.12);AUDIO.sfxWindGust();return;}
+ if(this.engMechTimer>0&&type==='SKILL2'){if(this.cooldowns.SKILL2>0||this.engMechRepairUsed)return;this.cooldowns.SKILL2=180;this.engMechRepairUsed=true;const heal=a.ULTIMATE.repair;this.engMechHp=Math.min(this.engMechMaxHp,this.engMechHp+heal);VFX.spawnHitSparks(this.x,this.y-155,'#4ade80',25,1.2);VFX.spawnFloatingText(this.x,this.y-220,`MECHA REPAIR +${heal} HP`,'#86efac');VFX.triggerScreenFlash('#4ade80',.18);return;}
+ if(this.engMechTimer>0&&['ENG_MECH_PUNCH1','ENG_MECH_PUNCH2','ENG_MECH_UPPERCUT'].includes(type)){const spec=a[type];this.state='ATTACK';this.attackType=type;this.stateTimer=0;this.attackHasHit=false;this.attackInstanceId=(this.attackInstanceId||0)+1;this.activeBeatIndex=0;this.beatTriggered=new Set();this.vx+=this.facing*(spec.lungeX||0);return;}
+ return baseStart.call(this,type,projectiles);
+};
+Fighter.prototype.update=function(opponent,projectiles,canControl){const out=baseUpdate.call(this,opponent,projectiles,canControl);if(this.jobId!==ID)return out;
+ if(this.engDroneTimer>0){this.engDroneTimer--;this.engDroneTick++;this.engDroneX+=(this.x-this.facing*65-this.engDroneX)*.12;this.engDroneY+=(this.y-178+Math.sin(this.animTick*.09)*12-this.engDroneY)*.12;if(canControl&&opponent&&opponent.hp>0&&this.engDroneTick%42===0&&Math.abs(opponent.x-this.x)<560){COMBAT_ENGINE.applyHit(this,opponent,{damage:18,isSkill:true,ultGainAttacker:2,ultGainDefender:2,hitstun:8,blockstun:7,knockbackX:2,knockbackY:0,hitstop:2,shake:3,direction:opponent.x>=this.x?1:-1,sourceX:this.engDroneX});VFX.spawnHitSparks(opponent.x,opponent.y-90,'#67e8f9',7,.65);}}
+ if(this.engTurret){const t=this.engTurret;t.timer--;t.tick++;
+ // Breakable deployable: enemy melee hitboxes and enemy projectiles can damage the sentry.
+ if(opponent&&opponent.attackType&&opponent.state==='ATTACK'){const hb=opponent.getActiveHitbox&&opponent.getActiveHitbox();if(hb&&hb.x<t.x+48&&hb.x+hb.width>t.x-48&&hb.y<t.y+25&&hb.y+hb.height>t.y-90&&t.lastHitAttack!==opponent.attackInstanceId){t.lastHitAttack=opponent.attackInstanceId;t.hp-=Math.max(28,opponent.attacks[opponent.attackType]?.damage||35);VFX.spawnHitSparks(t.x,t.y-45,'#fcd34d',9,.8);}}
+ if(projectiles&&projectiles.length){for(const p of projectiles){if(p.owner===this||!p.active)continue;if(Math.abs(p.x-t.x)<48&&Math.abs(p.y-(t.y-45))<55){t.hp-=24;p.active=false;VFX.spawnHitSparks(t.x,t.y-45,'#fbbf24',8,.75);}}}
+ if(canControl&&opponent&&opponent.hp>0&&t.tick%38===0&&Math.abs(opponent.x-t.x)<440){COMBAT_ENGINE.applyHit(this,opponent,{damage:22,isSkill:true,ultGainAttacker:3,ultGainDefender:2,hitstun:10,blockstun:8,knockbackX:3.2,knockbackY:0,hitstop:3,shake:4,direction:opponent.x>=t.x?1:-1,sourceX:t.x});VFX.particles.push({x:t.x+(opponent.x>=t.x?28:-28),y:t.y-42,vx:(opponent.x>=t.x?1:-1)*8,vy:-.5,life:9,maxLife:9,size:5,color:'#fbbf24',spark:true});}
+ if(t.timer<=0||t.hp<=0){const boomX=t.x;engBurst(this,boomX,CONFIG.GROUND_Y-35,205,this.attacks.SKILL2.explosionDamage||58,16);VFX.triggerShake(15);VFX.triggerScreenFlash('#f97316',.22);VFX.shockwaves.push({x:boomX,y:CONFIG.GROUND_Y-8,radius:20,maxRadius:210,life:24,maxLife:24,color:'#fb923c'});VFX.spawnHitSparks(boomX,CONFIG.GROUND_Y-55,'#fdba74',30,1.3);VFX.spawnFloatingText(boomX,CONFIG.GROUND_Y-160,'SENTRY DETONATED!','#fdba74');AUDIO.sfxHitHeavy();this.engTurret=null;}}
+ if(this.engMechTimer>0){this.engMechTimer--;if(this.engMechTimer%6===0)VFX.particles.push({x:this.x+(Math.random()-.5)*90,y:this.y-130-Math.random()*80,vx:(Math.random()-.5)*2,vy:-2-Math.random()*2,life:15,maxLife:15,size:4,color:Math.random()>.5?'#22d3ee':'#fbbf24',spark:true});}
+ if(this.engMissiles&&this.engMissiles.length){for(const m of this.engMissiles){if(m.delay>0){m.delay--;continue;}m.life--;m.x+=(m.tx-m.x)*.12;m.y+=(m.ty-m.y)*.12-1.8;if(canControl&&m.life<=18&&!m.hit){m.hit=true;const e=this.opponent;if(e&&Math.abs(e.x-m.tx)<85&&Math.abs(e.y-m.ty)<150){COMBAT_ENGINE.applyHit(this,e,{damage:m.damage,isSkill:true,ultGainAttacker:2,ultGainDefender:2,hitstun:16,blockstun:10,knockbackX:7,knockbackY:-4,hitstop:5,shake:7,direction:e.x>=this.x?1:-1,sourceX:this.x});}VFX.shockwaves.push({x:m.tx,y:m.ty,radius:10,maxRadius:68,life:16,maxLife:16,color:'#fb923c'});VFX.spawnHitSparks(m.tx,m.ty,'#fdba74',15,1);}
+ }this.engMissiles=this.engMissiles.filter(m=>m.life>0);}
+ if(this.engMechTimer<=0&&this.engMechHp>0){this.engMechHp=0;this.firstNormal='ENG_WRENCH1';this.engMechRepairUsed=false;this.engMissiles=[];const ex=this.x;engBurst(this,ex,this.y-85,245,this.attacks.ULTIMATE.explosionDamage||105,26);VFX.triggerScreenFlash('#fb923c',.36);VFX.triggerShake(21);VFX.shockwaves.push({x:ex,y:CONFIG.GROUND_Y-8,radius:18,maxRadius:245,life:28,maxLife:28,color:'#fb923c'});VFX.spawnHitSparks(ex,CONFIG.GROUND_Y-65,'#fde68a',38,1.55);VFX.spawnFloatingText(ex,this.y-220,'MECHA EJECT · BOOM!','#fdba74');AUDIO.sfxUltimateFlash();}
+ return out;};
+const baseApplyHit=COMBAT_ENGINE.applyHit.bind(COMBAT_ENGINE);COMBAT_ENGINE.applyHit=function(attacker,defender,info){if(defender&&defender.jobId===ID&&defender.engMechTimer>0&&defender.engMechHp>0){const incoming=Math.max(0,info.damage||0);defender.engMechHp=Math.max(0,defender.engMechHp-incoming);VFX.spawnHitSparks(defender.x+(attacker?attacker.facing*35:0),defender.y-145,'#67e8f9',10,.8);if(defender.engMechHp<=0){defender.engMechTimer=1;}const copy={...info,damage:0,hitstun:0,blockstun:0,knockbackX:0,knockbackY:0,knockdown:false,guardBreak:false};const r=baseApplyHit(attacker,defender,copy);if(incoming>0)VFX.spawnFloatingText(defender.x,defender.y-205,`MECHA -${incoming}`,'#7dd3fc');return r;}return baseApplyHit(attacker,defender,info);};
+function drawDrone(ctx,f){const t=f.animTick||0,x=f.engDroneX,y=f.engDroneY;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*.1)*.09);ctx.shadowColor='#22d3ee';ctx.shadowBlur=24;ctx.fillStyle='#164e63';ctx.strokeStyle='#a5f3fc';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(23,-9);ctx.lineTo(27,8);ctx.lineTo(0,18);ctx.lineTo(-27,8);ctx.lineTo(-23,-9);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#cffafe';ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0891b2';ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();for(let s of [-1,1]){ctx.strokeStyle='#67e8f9';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(s*18,-6);ctx.lineTo(s*38,-15);ctx.stroke();ctx.beginPath();ctx.moveTo(s*18,6);ctx.lineTo(s*38,15);ctx.stroke();ctx.globalAlpha=.65;ctx.beginPath();ctx.ellipse(s*39,-15,13,4,t*.2,0,Math.PI*2);ctx.ellipse(s*39,15,13,4,-t*.2,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}ctx.fillStyle='#f8fafc';ctx.font='900 11px monospace';ctx.textAlign='center';ctx.fillText('DRONE',0,34);ctx.restore();}
+function drawTurret(ctx,f){const t=f.engTurret;if(!t)return;ctx.save();ctx.translate(t.x,t.y);const pulse=1+Math.sin(t.tick*.18)*.06;ctx.shadowColor='#f59e0b';ctx.shadowBlur=22;ctx.fillStyle='#1e293b';ctx.strokeStyle='#fcd34d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-42,22);ctx.lineTo(-33,-16);ctx.lineTo(-18,-34);ctx.lineTo(18,-34);ctx.lineTo(34,-15);ctx.lineTo(42,22);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#334155';ctx.strokeStyle='#fbbf24';ctx.beginPath();ctx.roundRect(-29,-49,58,34,8);ctx.fill();ctx.stroke();ctx.fillStyle='#fde68a';ctx.beginPath();ctx.ellipse(0,-32,15,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#64748b';ctx.fillRect(-9,-67,18,27);ctx.fillStyle='#cbd5e1';ctx.fillRect(-6,-73,12,28);ctx.fillStyle='#0f172a';ctx.beginPath();ctx.arc(0,-44,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#38bdf8';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-44,12*pulse,0,Math.PI*2);ctx.stroke();for(let s of [-1,1]){ctx.fillStyle='#f59e0b';ctx.fillRect(s*28-4,4,8,14);ctx.fillStyle='#64748b';ctx.fillRect(s*33-5,-3,10,18);}ctx.restore();ctx.save();const bw=80,bx=t.x-bw/2,by=t.y-93;ctx.fillStyle='rgba(2,6,23,.9)';ctx.fillRect(bx-2,by-3,bw+4,10);ctx.fillStyle='#78350f';ctx.fillRect(bx,by,bw,5);ctx.fillStyle='#fbbf24';ctx.fillRect(bx,by,bw*clamp(t.hp/t.maxHp,0,1),5);ctx.strokeStyle='#fef3c7';ctx.strokeRect(bx,by,bw,5);ctx.restore();}
+function drawMech(ctx,f){const t=f.animTick||0,pulse=1+Math.sin(t*.12)*.025,arm=Math.sin(t*.18)*7;ctx.save();ctx.translate(f.x,f.y-88);ctx.scale(f.facing*pulse,pulse);ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowColor='#22d3ee';ctx.shadowBlur=28;
+ // rear exhaust pods + glowing thruster
+ for(let s of [-1,1]){ctx.fillStyle='#164e63';ctx.strokeStyle='#67e8f9';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(s*58-17,-96,34,84,10);ctx.fill();ctx.stroke();ctx.fillStyle='#fb923c';ctx.shadowColor='#fb923c';ctx.beginPath();ctx.moveTo(s*58-10,-12);ctx.lineTo(s*58,-2+Math.sin(t*.4)*5);ctx.lineTo(s*58+10,-12);ctx.closePath();ctx.fill();ctx.shadowColor='#22d3ee';}
+ // legs, armored boots
+ for(let s of [-1,1]){ctx.fillStyle='#0e7490';ctx.strokeStyle='#a5f3fc';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(s*27-18,5,36,68,10);ctx.fill();ctx.stroke();ctx.fillStyle='#334155';ctx.beginPath();ctx.roundRect(s*27-27,58,54,28,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fbbf24';ctx.fillRect(s*27-13,18,26,7);}
+ // core torso armor
+ const g=ctx.createLinearGradient(-50,-100,50,-15);g.addColorStop(0,'#bae6fd');g.addColorStop(.25,'#0e7490');g.addColorStop(.65,'#155e75');g.addColorStop(1,'#0f172a');ctx.fillStyle=g;ctx.strokeStyle='#a5f3fc';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-48,-95);ctx.lineTo(-63,-70);ctx.lineTo(-52,-18);ctx.lineTo(-30,4);ctx.lineTo(30,4);ctx.lineTo(52,-18);ctx.lineTo(63,-70);ctx.lineTo(48,-95);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#083344';ctx.strokeStyle='#67e8f9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-25,-70);ctx.lineTo(25,-70);ctx.lineTo(30,-38);ctx.lineTo(0,-20);ctx.lineTo(-30,-38);ctx.closePath();ctx.fill();ctx.stroke();const core=ctx.createRadialGradient(0,-48,1,0,-48,24);core.addColorStop(0,'#ecfeff');core.addColorStop(.25,'#67e8f9');core.addColorStop(1,'#0891b2');ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,-48,19,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fef3c7';ctx.lineWidth=2;ctx.stroke();
+ // shoulder plates
+ for(let s of [-1,1]){ctx.fillStyle='#155e75';ctx.strokeStyle='#fbbf24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s*42,-100);ctx.lineTo(s*75,-111);ctx.lineTo(s*93,-87);ctx.lineTo(s*83,-53);ctx.lineTo(s*45,-61);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#67e8f9';ctx.fillRect(s*60-3,-91,6,20);}
+ // arms, facing arm animated
+ const reach=f.state==='ATTACK'&&f.attackType&&f.attackType.startsWith('ENG_MECH')?arm+22:arm;ctx.strokeStyle='#0e7490';ctx.lineWidth=26;ctx.beginPath();ctx.moveTo(55,-78);ctx.lineTo(76+reach,-43);ctx.lineTo(93+reach,-24);ctx.stroke();ctx.strokeStyle='#a5f3fc';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#334155';ctx.strokeStyle='#67e8f9';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(74+reach,-38,38,44,9);ctx.fill();ctx.stroke();ctx.fillStyle='#94a3b8';ctx.strokeStyle='#fbbf24';ctx.beginPath();ctx.roundRect(-92,-38,40,44,9);ctx.fill();ctx.stroke();
+ // helmet and visor
+ ctx.fillStyle='#0f172a';ctx.strokeStyle='#a5f3fc';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-42,-130);ctx.lineTo(-34,-158);ctx.lineTo(-17,-174);ctx.lineTo(17,-174);ctx.lineTo(34,-158);ctx.lineTo(42,-130);ctx.lineTo(35,-112);ctx.lineTo(-35,-112);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#083344';ctx.strokeStyle='#67e8f9';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-31,-151,62,27,10);ctx.fill();ctx.stroke();ctx.fillStyle='#e0f2fe';ctx.globalAlpha=.8;ctx.fillRect(-22,-145,16,6);ctx.fillRect(8,-145,16,6);ctx.globalAlpha=1;ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.moveTo(-15,-115);ctx.lineTo(0,-105);ctx.lineTo(15,-115);ctx.closePath();ctx.fill();
+ // chest insignia
+ ctx.fillStyle='#fbbf24';ctx.font='900 15px monospace';ctx.textAlign='center';ctx.fillText('ENG',0,-5);ctx.restore();}
+const drawHpBar=(ctx,f)=>{if(f.engMechTimer<=0)return;const w=116,x=f.x-w/2,y=f.y-232;ctx.save();ctx.fillStyle='rgba(2,6,23,.92)';ctx.fillRect(x-3,y-3,w+6,15);ctx.fillStyle='#164e63';ctx.fillRect(x,y,w,9);ctx.fillStyle='#22d3ee';ctx.fillRect(x,y,w*clamp(f.engMechHp/f.engMechMaxHp,0,1),9);ctx.strokeStyle='#a5f3fc';ctx.lineWidth=2;ctx.strokeRect(x,y,w,9);ctx.font='900 12px monospace';ctx.textAlign='center';ctx.fillStyle='#cffafe';ctx.shadowColor='#22d3ee';ctx.shadowBlur=9;ctx.fillText(`MECHA HP ${Math.ceil(f.engMechHp)}/${f.engMechMaxHp}`,f.x,y-7);ctx.fillStyle='#fbbf24';ctx.fillText(`TIME ${Math.ceil(f.engMechTimer/60)}s`,f.x,y-22);ctx.restore();};
+RENDERER.drawFighter=function(ctx,f){if(!f||f.jobId!==ID)return baseDrawFighter.call(this,ctx,f);baseDrawFighter.call(this,ctx,f);
+ if(f.engDroneTimer>0)drawDrone(ctx,f);drawTurret(ctx,f);if(f.engMechTimer>0){drawMech(ctx,f);drawHpBar(ctx,f);}if(f.engMissiles&&f.engMissiles.length){for(const m of f.engMissiles){if(m.delay>0)continue;ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.atan2(m.ty-m.y,m.tx-m.x));ctx.shadowColor='#fb923c';ctx.shadowBlur=18;ctx.fillStyle='#cbd5e1';ctx.strokeStyle='#fff7ed';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(4,-8);ctx.lineTo(-13,-8);ctx.lineTo(-18,0);ctx.lineTo(-13,8);ctx.lineTo(4,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(-16,-4);ctx.lineTo(-29,0);ctx.lineTo(-16,4);ctx.closePath();ctx.fill();ctx.restore();}}
+ // slash effects on wrench attacks (state-derived; no undeclared variable)
+ const attacking=!!(f.state==='ATTACK'&&String(f.attackType||'').startsWith('ENG_WRENCH'));
+ if(attacking){const q=clamp((f.stateTimer-1)/8,0,1),alpha=Math.sin(q*Math.PI);if(alpha>.08){ctx.save();ctx.translate(f.x+f.facing*42,f.y-112);ctx.scale(f.facing,1);ctx.globalAlpha=alpha*.9;ctx.lineCap='round';ctx.shadowColor='#fbbf24';ctx.shadowBlur=22;ctx.strokeStyle='#fff7cc';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,0,65,-1.25+q*1.4,-.2+q*1.4);ctx.stroke();ctx.strokeStyle='#f59e0b';ctx.lineWidth=17;ctx.beginPath();ctx.arc(0,0,65,-1.25+q*1.4,-.2+q*1.4);ctx.stroke();ctx.strokeStyle='#fff7cc';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,65,-1.25+q*1.4,-.2+q*1.4);ctx.stroke();ctx.restore();}}
+};
+})();
+</script>
+
+<script>
+/* Engineer transformation presentation only; costume is integrated into the pose-based costume renderer above. */
+(function(){'use strict';
+const ID='ENGINEER';
+const baseStart=Fighter.prototype.startAttack;
+Fighter.prototype.startAttack=function(type,projectiles){
+ const before=this.engMechTimer||0;
+ baseStart.call(this,type,projectiles);
+ if(this.jobId===ID&&type==='ULTIMATE'&&!before&&this.engMechTimer>0){
+   this.engMechTransformTimer=42;
+   for(let i=0;i<36;i++){const a=Math.PI*2*i/36;VFX.particles.push({x:this.x+Math.cos(a)*20,y:this.y-80+Math.sin(a)*35,vx:Math.cos(a)*5,vy:Math.sin(a)*-4-1,life:32,maxLife:32,size:4+Math.random()*5,color:i%2?'#67e8f9':'#fbbf24',spark:true});}
+   VFX.shockwaves.push({x:this.x,y:this.y-80,radius:8,maxRadius:230,life:38,maxLife:38,color:'#67e8f9'});
+ }
+};
+const upd=Fighter.prototype.update;
+Fighter.prototype.update=function(o,p,c){const r=upd.call(this,o,p,c);if(this.jobId===ID&&this.engMechTransformTimer>0)this.engMechTransformTimer--;return r;};
+const drawFx=RENDERER.drawFighter;
+RENDERER.drawFighter=function(ctx,f){drawFx.call(this,ctx,f);if(f&&f.jobId===ID&&f.engMechTransformTimer>0){ctx.save();const q=1-f.engMechTransformTimer/42;ctx.globalAlpha=.85*(1-q);ctx.strokeStyle='#67e8f9';ctx.shadowColor='#22d3ee';ctx.shadowBlur=35;ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(f.x,f.y-90,50+q*125,85+q*95,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.45*(1-q);ctx.fillStyle='#a5f3fc';ctx.fillRect(f.x-65,f.y-230,130,200);ctx.restore();}};
 })();
 </script>
