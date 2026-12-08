@@ -2266,7 +2266,7 @@ window.OD_FIREBASE_CONFIG = {
             normal:'초침 찌르기 → 분침 올려 베기 → 시침 내려찍기 + 0.6초 뒤 잔상 타격',
             skill1:'시간 되감기: 2.5초 전 위치로 이동하고 잃은 체력의 50% 회복, 복귀 후 0.3초 무적',
             skill2:'시한폭탄: 적에게 3초 폭탄 부착, 폭발 전 피격 횟수에 따라 피해 증가',
-            ultimate:'타임 스톱: 2.5초 정지, 정지 중 피해를 모아 해제 순간 1.2배로 폭발'
+            ultimate:'타임 스톱: 1.75초 정지, 정지 중 피해를 모아 해제 순간 1.2배로 폭발'
           },
           stats:{maxHp:1020,walkSpeed:6.2,backWalkSpeed:4.9,dashSpeed:15.5},
           firstNormal:'TIME_SECOND',
@@ -5356,7 +5356,7 @@ window.OD_FIREBASE_CONFIG = {
           }
           if (spec.ultStyle === 'TIME_STOP') {
             if (this.opponent && this.opponent.hp > 0) {
-              this.opponent.timeStopTimer = 150;
+              this.opponent.timeStopTimer = 105;
               this.opponent.timeStopOwner = this;
               this.opponent.timeStopStoredDamage = 0;
               VFX.triggerScreenFlash('#FFD700',0.52);
@@ -7524,7 +7524,7 @@ window.OD_FIREBASE_CONFIG = {
           if (this.rectsOverlap(projBox, defender.getHurtbox())) {
             if (proj.timeBombProjectile) {
               proj.active=false;
-              defender.timeBomb={owner:proj.owner,timer:180,stacks:0,baseDamage:105,damagePerStack:16};
+              defender.timeBomb={owner:proj.owner,timer:180,stacks:0,baseDamage:85,damagePerStack:13};
               VFX.spawnFloatingText(defender.x,defender.y-178,'시한폭탄 부착! 3','#FFD700');
               VFX.spawnHitSparks(defender.x,defender.y-92,'#FFD700',24,1.15);
               VFX.shockwaves.push({x:defender.x,y:defender.y-84,radius:8,maxRadius:72,life:14,maxLife:14,color:'#FFD700'});
@@ -8049,9 +8049,9 @@ window.OD_FIREBASE_CONFIG = {
           const bg=ctx.createLinearGradient(0,0,0,CONFIG.HEIGHT);bg.addColorStop(0,'#020617');bg.addColorStop(.48,'#102044');bg.addColorStop(1,'#3b2608');ctx.fillStyle=bg;ctx.fillRect(0,0,CONFIG.WIDTH,CONFIG.HEIGHT);
           const cx=CONFIG.WIDTH/2,cy=CONFIG.HEIGHT*.43;
           const halo=ctx.createRadialGradient(cx,cy,18,cx,cy,470);halo.addColorStop(0,'rgba(255,215,0,.24)');halo.addColorStop(.48,'rgba(0,210,255,.12)');halo.addColorStop(1,'rgba(2,6,23,0)');ctx.fillStyle=halo;ctx.fillRect(0,0,CONFIG.WIDTH,CONFIG.HEIGHT);
-          ctx.save();ctx.translate(cx,cy);ctx.rotate((150-t)*.0025);ctx.strokeStyle='rgba(255,215,0,.72)';ctx.lineWidth=5;ctx.shadowColor='#FFD700';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,235,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(0,210,255,.48)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,270,0,Math.PI*2);ctx.stroke();
+          ctx.save();ctx.translate(cx,cy);ctx.rotate((105-t)*.0025);ctx.strokeStyle='rgba(255,215,0,.72)';ctx.lineWidth=5;ctx.shadowColor='#FFD700';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,235,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='rgba(0,210,255,.48)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,270,0,Math.PI*2);ctx.stroke();
           for(let i=0;i<16;i++){const a=i*Math.PI/8;ctx.lineWidth=i%2===0?6:2;ctx.beginPath();ctx.moveTo(Math.cos(a)*216,Math.sin(a)*216);ctx.lineTo(Math.cos(a)*(i%2===0?238:228),Math.sin(a)*(i%2===0?238:228));ctx.stroke();}
-          ctx.strokeStyle='rgba(255,215,0,.8)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(-Math.PI/2+(150-t)*.018)*150,Math.sin(-Math.PI/2+(150-t)*.018)*150);ctx.stroke();ctx.restore();
+          ctx.strokeStyle='rgba(255,215,0,.8)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(-Math.PI/2+(105-t)*.018)*150,Math.sin(-Math.PI/2+(105-t)*.018)*150);ctx.stroke();ctx.restore();
           // A compact, deterministic star field avoids recalculating 90 trigonometric positions every frame.
           if(!this.timeStopStars){this.timeStopStars=Array.from({length:36},(_,i)=>({x:((i*137.508)%997)/997*CONFIG.WIDTH,y:((i*271.337+83)%991)/991*CONFIG.HEIGHT,size:i%7===0?3:1.5,color:i%3===0?'#FFD700':'#00D2FF',alpha:.32+(i%4)*.1}));}
           for(const star of this.timeStopStars){ctx.globalAlpha=star.alpha;ctx.fillStyle=star.color;ctx.fillRect(star.x,star.y,star.size,star.size);}
