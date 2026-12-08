@@ -7824,7 +7824,8 @@ window.OD_FIREBASE_CONFIG = {
         }
 
         // Viking Rune Shield grants Super Armor (no hitstun/knockdown) while active!
-        if (defender.shieldHp > 0 && defender.shieldTimer > 0) {
+        // (거울 기사는 궁극기 보호막이 체력만 흡수하고, 슈퍼아머는 받지 않음)
+        if (defender.shieldHp > 0 && defender.shieldTimer > 0 && defender.jobId !== 'MIRROR_KNIGHT') {
           VFX.triggerHitstop(info.hitstop);
           VFX.triggerShake(Math.max(4, Math.floor(info.shake * 0.6)));
           VFX.spawnHitSparks(hitX, hitY, '#22d3ee', 12, 0.9);
@@ -17009,7 +17010,7 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
 (function(){
  const C='#f59e0b', B='#78350f', G='#fbbf24';
  CONFIG.JOB_ORDER.push('DRILLER');
- CONFIG.JOBS.DRILLER={id:'DRILLER',name:'드릴러',engName:'MOLE DRILLER',tagline:'땅굴 잠복 기습 · 초고속 드릴 돌파',gearSummary:'광부 헬멧 · 황금 드릴 · 흙먼지',statBars:{hp:4,speed:3,reach:4},skillSummary:{normal:'드릴 찌르기 → 회전 다단히트 → 강력한 올려치기',skill1:'땅굴 잠복 12.5초 · 재입력/시간 종료 시 수직 돌출',skill2:'로켓 드릴 돌진 · 벽 충돌 시 추가 피해와 1초 기절',ultimate:'기가 드릴 브레이커 · 슈퍼아머 관통 돌진 + 맵 전체 낙석'},stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.6,dashSpeed:15.2},firstNormal:'DRILL_JAB',attacks:{
+ CONFIG.JOBS.DRILLER={id:'DRILLER',name:'드릴러',engName:'MOLE DRILLER',tagline:'땅굴 잠복 기습 · 초고속 드릴 돌파',gearSummary:'광부 헬멧 · 황금 드릴 · 흙먼지',statBars:{hp:4,speed:3,reach:4},skillSummary:{normal:'드릴 찌르기 → 회전 다단히트 → 강력한 올려치기',skill1:'땅굴 잠복 10초 · 재입력/시간 종료 시 수직 돌출',skill2:'로켓 드릴 돌진 · 벽 충돌 시 추가 피해와 1.5초 기절',ultimate:'기가 드릴 브레이커 · 슈퍼아머 관통 돌진 + 맵 전체 낙석'},stats:{maxHp:1080,walkSpeed:5.8,backWalkSpeed:4.6,dashSpeed:15.2},firstNormal:'DRILL_JAB',attacks:{
   DRILL_JAB:{name:'DRILL_JAB',startup:4,active:4,recovery:9,damage:45,ultGainAttacker:6,ultGainDefender:4,hitstun:13,blockstun:9,knockbackX:3,hitstop:4,shake:5,lungeX:3,hitbox:{offsetX:34,offsetY:-112,width:94,height:46},nextNormal:'DRILL_GRIND',canCancelInto:['DRILL_GRIND','SKILL1','SKILL2','ULTIMATE']},
   DRILL_GRIND:{name:'DRILL_GRIND',startup:5,active:12,recovery:13,damage:12,ultGainAttacker:2,ultGainDefender:1,hitstun:7,blockstun:6,knockbackX:0,hitstop:2,shake:2,lungeX:5,hitbox:{offsetX:42,offsetY:-112,width:110,height:52},nextNormal:'DRILL_UPPER',canCancelInto:['DRILL_UPPER','SKILL1','SKILL2','ULTIMATE']},
   DRILL_UPPER:{name:'DRILL_UPPER',startup:8,active:5,recovery:32,damage:92,ultGainAttacker:12,ultGainDefender:7,hitstun:26,blockstun:14,knockbackX:9,knockbackY:-13,knockdown:true,hitstop:8,shake:11,lungeX:7,hitbox:{offsetX:34,offsetY:-148,width:100,height:100},canCancelInto:['SKILL1','SKILL2','ULTIMATE']},
@@ -17022,19 +17023,20 @@ RENDERER.drawVFX=function(c){original.call(this,c);const g=currentGame;if(!g||g.
  function hit(att,def,info){return COMBAT_ENGINE.applyHit(att,def,{...info,sourceX:att.x,direction:att.facing});}
  Fighter.prototype.startAttack=function(type,ps){
   if(this.jobId==='DRILLER'){
+   if(this.drillBurrowTimer>0&&type!=='SKILL1')return;   // 땅속에서는 평타/스킬2/궁극기 사용 불가 (스킬1 재입력만 가능)
    if(type==='SKILL1'&&this.drillBurrowTimer>0){this.drillEmerge(this.opponent);return;}
-   if(type==='SKILL1'){if(this.cooldowns.SKILL1>0)return;this.cooldowns.SKILL1=420;this.drillBurrowTimer=750;this.drillPhase='burrow';this.drillBurrowAge=0;this.drillHitDone=false;this.state='IDLE';this.attackType=null;this.vx=0;this.vy=0;this.invulnTimer=Math.max(this.invulnTimer||0,750);VFX.spawnDust(this.x,CONFIG.GROUND_Y,0);VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-10,C,20,1);VFX.spawnFloatingText(this.x,this.y-160,'땅굴 잠복! C 재입력으로 기습','#fcd34d');AUDIO.sfxGroundSlam();return;}
+   if(type==='SKILL1'){if(this.cooldowns.SKILL1>0)return;this.cooldowns.SKILL1=420;this.drillBurrowTimer=600;this.drillPhase='burrow';this.drillBurrowAge=0;this.drillHitDone=false;this.state='IDLE';this.attackType=null;this.vx=0;this.vy=0;this.invulnTimer=Math.max(this.invulnTimer||0,600);VFX.spawnDust(this.x,CONFIG.GROUND_Y,0);VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-10,C,20,1);VFX.spawnFloatingText(this.x,this.y-160,'땅굴 잠복! C 재입력으로 기습','#fcd34d');AUDIO.sfxGroundSlam();return;}
    if(type==='SKILL2'){if(this.cooldowns.SKILL2>0)return;this.cooldowns.SKILL2=210;this.drillRocketTimer=42;this.drillRocketHitCooldown=0;this.drillRocketWallHit=false;this.drillPhase='rocket';this.state='DASH';this.attackType='DRILL_ROCKET';this.stateTimer=0;this.vx=this.facing*24;this.vy=0;this.attackHasHit=false;VFX.spawnHitSparks(this.x-this.facing*35,this.y-95,C,18,1);VFX.spawnFloatingText(this.x,this.y-175,'로켓 드릴 돌진!','#fbbf24');AUDIO.sfxUppercut();return;}
    if(type==='ULTIMATE'){if(this.ult<CONFIG.MAX_ULT)return;this.ult=0;this.drillUltTimer=42;this.drillUltHitCooldown=0;this.drillRockTimer=0;this.drillRockHits=0;this.drillRockSeed=Math.floor(Math.random()*100000);this.drillPhase='ultdash';this.state='DASH';this.attackType='DRILL_BREAKER';this.stateTimer=0;this.vx=this.facing*28;this.vy=0;this.invulnTimer=0;this.drillArmor=true;VFX.triggerScreenFlash('#fbbf24',.38);VFX.triggerShake(15);VFX.spawnFloatingText(this.x,this.y-190,'기가 드릴 브레이커!!','#fff7ed');VFX.spawnHitSparks(this.x,this.y-100,'#fff7ad',26,1.5);AUDIO.sfxUltimateFlash();return;}
   }
   return start0.call(this,type,ps);
  };
- const input0=Fighter.prototype.tryStartAttackInput;Fighter.prototype.tryStartAttackInput=function(ps){if(this.jobId==='DRILLER'&&this.drillBurrowTimer>0&&INPUT.wasPressed(this.controls.skill1)){this.drillEmerge(this.opponent);return true;}return input0.call(this,ps);};
+ const input0=Fighter.prototype.tryStartAttackInput;Fighter.prototype.tryStartAttackInput=function(ps){if(this.jobId==='DRILLER'&&this.drillBurrowTimer>0){if(INPUT.wasPressed(this.controls.skill1)){this.drillEmerge(this.opponent);return true;}return false;}return input0.call(this,ps);};
  Fighter.prototype.drillEmerge=function(enemy){this.drillBurrowTimer=0;this.drillPhase='emerge';this.drillEmergeTimer=22;this.state='ATTACK';this.attackType='DRILL_EMERGE';this.stateTimer=0;this.vx=0;this.vy=-19;this.invulnTimer=Math.max(0,this.invulnTimer||0);VFX.triggerShake(10);VFX.spawnDust(this.x,CONFIG.GROUND_Y,0);VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-15,C,30,1.35);VFX.spawnFloatingText(this.x,this.y-180,'지상 돌출!','#fcd34d');AUDIO.sfxGroundSlam();const e=enemy||this.opponent;if(e&&e.hp>0&&Math.abs(e.x-this.x)<125&&Math.abs(e.y-this.y)<250&&!this.drillHitDone){this.drillHitDone=true;hit(this,e,{damage:135,isSkill:true,ultGainAttacker:10,ultGainDefender:7,hitstun:26,blockstun:14,knockbackX:7,knockbackY:-16,knockdown:true,hitstop:9,shake:12});}}
  Fighter.prototype.update=function(enemy,ps,canControl){const r=update0.call(this,enemy,ps,canControl);if(this.jobId!=='DRILLER'||this.hp<=0)return r;
   if(this.drillBurrowTimer>0){this.drillBurrowTimer--;this.drillBurrowAge++;this.drillPhase='burrow';this.state='IDLE';this.attackType=null;this.vy=0;this.vx=0;if(canControl){const l=INPUT.isDown(this.controls.left),rr=INPUT.isDown(this.controls.right);if(l&&!rr){this.x-=8.5;this.facing=-1;}else if(rr&&!l){this.x+=8.5;this.facing=1;}this.x=Math.max(CONFIG.STAGE_LEFT+35,Math.min(CONFIG.STAGE_RIGHT-35,this.x));}if(this.drillBurrowTimer===0)this.drillEmerge(enemy);}
   if(this.drillEmergeTimer>0){this.drillEmergeTimer--;this.drillPhase='emerge';if(this.drillEmergeTimer<=0){this.drillPhase='';this.state=this.isGrounded()?'IDLE':'JUMP';this.attackType=null;this.stateTimer=0;this.invulnTimer=0;}}
-  if(this.drillRocketTimer>0){this.drillRocketTimer--;this.drillPhase='rocket';this.state='DASH';this.attackType='DRILL_ROCKET';this.vy=0;this.vx=this.facing*24;const wall=this.x<=CONFIG.STAGE_LEFT+28||this.x>=CONFIG.STAGE_RIGHT-28;if(wall&&!this.drillRocketWallHit){this.drillRocketWallHit=true;this.drillRocketTimer=0;VFX.triggerShake(16);VFX.triggerScreenFlash('#f59e0b',.3);VFX.shockwaves.push({x:this.x,y:CONFIG.GROUND_Y-8,radius:8,maxRadius:180,life:18,maxLife:18,color:C});VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-20,'#fff7ed',28,1.4);if(enemy&&enemy.hp>0&&Math.abs(enemy.x-this.x)<180)hit(this,enemy,{damage:85,isSkill:true,ultGainAttacker:0,ultGainDefender:5,hitstun:60,blockstun:18,knockbackX:0,knockbackY:-4,hitstop:10,shake:14});this.drillPhase='';this.vx=0;this.state='IDLE';this.attackType=null;}else if(enemy&&enemy.hp>0&&this.drillRocketHitCooldown<=0&&Math.abs(enemy.x-this.x)<92&&Math.abs(enemy.y-this.y)<120){this.drillRocketHitCooldown=9;hit(this,enemy,{damage:22,isSkill:true,ultGainAttacker:2,ultGainDefender:1,hitstun:9,blockstun:7,knockbackX:1,knockbackY:0,hitstop:2,shake:3});VFX.spawnHitSparks(enemy.x,enemy.y-85,C,10,.8);}if(this.drillRocketTimer<=0&&this.drillPhase==='rocket'){this.drillPhase='';this.vx=0;this.state='IDLE';this.attackType=null;}}
+  if(this.drillRocketTimer>0){this.drillRocketTimer--;this.drillPhase='rocket';this.state='DASH';this.attackType='DRILL_ROCKET';this.vy=0;this.vx=this.facing*24;const wall=this.x<=CONFIG.STAGE_LEFT+28||this.x>=CONFIG.STAGE_RIGHT-28;if(wall&&!this.drillRocketWallHit){this.drillRocketWallHit=true;this.drillRocketTimer=0;VFX.triggerShake(16);VFX.triggerScreenFlash('#f59e0b',.3);VFX.shockwaves.push({x:this.x,y:CONFIG.GROUND_Y-8,radius:8,maxRadius:180,life:18,maxLife:18,color:C});VFX.spawnHitSparks(this.x,CONFIG.GROUND_Y-20,'#fff7ed',28,1.4);if(enemy&&enemy.hp>0&&Math.abs(enemy.x-this.x)<180)hit(this,enemy,{damage:85,isSkill:true,ultGainAttacker:0,ultGainDefender:5,hitstun:90,blockstun:18,knockbackX:0,knockbackY:-4,hitstop:10,shake:14});this.drillPhase='';this.vx=0;this.state='IDLE';this.attackType=null;}else if(enemy&&enemy.hp>0&&this.drillRocketHitCooldown<=0&&Math.abs(enemy.x-this.x)<92&&Math.abs(enemy.y-this.y)<120){this.drillRocketHitCooldown=9;hit(this,enemy,{damage:22,isSkill:true,ultGainAttacker:2,ultGainDefender:1,hitstun:9,blockstun:7,knockbackX:1,knockbackY:0,hitstop:2,shake:3});VFX.spawnHitSparks(enemy.x,enemy.y-85,C,10,.8);}if(this.drillRocketTimer<=0&&this.drillPhase==='rocket'){this.drillPhase='';this.vx=0;this.state='IDLE';this.attackType=null;}}
   if(this.drillUltTimer>0){this.drillUltTimer--;this.drillPhase='ultdash';this.state='DASH';this.attackType='DRILL_BREAKER';this.vy=0;this.vx=this.facing*28;if(enemy&&enemy.hp>0&&this.drillUltHitCooldown<=0&&Math.abs(enemy.x-this.x)<120&&Math.abs(enemy.y-this.y)<130){this.drillUltHitCooldown=15;hit(this,enemy,{damage:42,isSkill:true,ultGainAttacker:0,ultGainDefender:5,hitstun:15,blockstun:9,knockbackX:4,knockbackY:-3,hitstop:3,shake:5});VFX.spawnHitSparks(enemy.x,enemy.y-85,G,14,1.1);}if(this.drillUltTimer<=0){this.drillPhase='rocks';this.drillRockTimer=150;this.drillRockHits=0;this.drillArmor=false;this.invulnTimer=0;this.state='IDLE';this.attackType=null;this.stateTimer=0;this.vx=0;VFX.triggerShake(20);VFX.triggerScreenFlash('#f59e0b',.35);VFX.spawnFloatingText(640,145,'지진! 천장 낙석!','#fef3c7');VFX.spawnDust(640,CONFIG.GROUND_Y,0);}}
   if(this.drillPhase==='rocks'&&this.drillRockTimer>0){const before=this.drillRockTimer;this.drillRockTimer--;if(before%15===0){const idx=Math.floor((150-before)/15),seed=((this.drillRockSeed||1)+idx*137)%997,x=CONFIG.STAGE_LEFT+(seed/997)*(CONFIG.STAGE_RIGHT-CONFIG.STAGE_LEFT),y=85;VFX.particles.push({x,y,vx:0,vy:11,life:24,maxLife:24,size:20,color:'#92400e',spark:false,drillRock:true});VFX.spawnHitSparks(x,CONFIG.GROUND_Y-20,'#fbbf24',12,.85);VFX.shockwaves.push({x,y:CONFIG.GROUND_Y-5,radius:4,maxRadius:105,life:16,maxLife:16,color:'#b45309'});VFX.triggerShake(4);if(enemy&&enemy.hp>0&&Math.abs(enemy.x-x)<100&&Math.abs(enemy.y-CONFIG.GROUND_Y)<190){hit(this,enemy,{damage:38,isSkill:true,ultGainAttacker:0,ultGainDefender:4,hitstun:18,blockstun:12,knockbackX:5,knockbackY:-6,hitstop:4,shake:6});this.drillRockHits++;}}if(this.drillRockTimer<=0){this.drillPhase='';this.drillArmor=false;this.invulnTimer=0;this.state=this.isGrounded()?'IDLE':'JUMP';this.attackType=null;this.stateTimer=0;this.vx=0;this.vy=0;}}
   return r;};
@@ -17892,7 +17894,7 @@ CONFIG.JOBS[ID]={
     normal:'거울 검 3연격 (마지막 일격은 파편 추가 피해)',
     skill1:'거울 설치 (닿으면 거울 속에 가둔 뒤 1초 후 폭발·튕겨냄)',
     skill2:'반사 거울 (1초간 받은 공격 피해를 그대로 반사)',
-    ultimate:'거울 파편 소용돌이 (회전 파편 · 피해 + 이동속도 감소)'
+    ultimate:'거울 파편 소용돌이 (회전 파편 · 피해만 + 보호막 200)'
   },
   stats:{maxHp:1020,walkSpeed:6.0,backWalkSpeed:4.7,dashSpeed:15.2},
   firstNormal:'MK_SLASH1',
@@ -18039,10 +18041,7 @@ function shardHit(f,e,g,U){
     knockbackX:0,knockbackY:0,knockdown:false,guardBreak:false,hitstop:1,shake:2,direction:e.x>=g.x?1:-1,sourceX:g.x});
   if(pre&&res&&res.connected&&e.hp>0&&e.state==='HITSTUN')Object.assign(e,pre);   // 피해 + 감속만, 행동은 끊지 않음
   VFX.spawnHitSparks(g.x,g.y,'#e0f2fe',9,.9);spawnGlass(g.x,g.y,4,.5);
-  if(res&&res.connected&&!res.guarded&&e.hp>0){
-    if(!(e.mirrorKnightSlowTimer>0))VFX.spawnFloatingText(e.x,e.y-165,'이속 감소','#7dd3fc');
-    e.mirrorKnightSlowTimer=U.slowDuration;
-  }
+  // 거울 파편은 피해만 줌 (이동속도 감소 없음)
 }
 
 function tickKnight(f,enemy){
@@ -18723,7 +18722,7 @@ function restoreCooldowns(f,elapsed){
 function transform(f,nf){
   const elapsed=PICK_FRAMES-Math.max(0,f.dpPickTimer||0);
   f.dpPickTimer=0;restoreCooldowns(f,elapsed);
-  f.dpForm=nf;f.dpDJUsed=false;f.dpFx=28;
+  f.dpForm=nf;f.dpDJUsed=false;f.dpFx=28;f.dpFormAt=performance.now();
   const C=FORM[nf];
   VFX.triggerScreenFlash(C.glow,.35);VFX.triggerShake(8);
   VFX.shockwaves.push({x:f.x,y:f.y-86,radius:14,maxRadius:150,life:22,maxLife:22,color:C.glow});
@@ -18804,6 +18803,8 @@ function tickDoll(f,enemy){
       }
     }
   }
+  if(atk!=='SKILL1')f.dpHamDone=false;
+  if(atk!=='SKILL2')f.dpCakeDone=false;
   // hammer
   if(atk==='SKILL1'){
     if(st>=S1.startup&&!f.dpHamDone){f.dpHamDone=true;hammerImpact(f,enemy);}
@@ -18846,7 +18847,7 @@ function tickDoll(f,enemy){
 const reset0=Fighter.prototype.resetForRound;
 Fighter.prototype.resetForRound=function(){
   const r=reset0.apply(this,arguments);
-  this.dpForm='RABBIT';this.dpPickTimer=0;this.dpSaved=null;this.dpDJUsed=false;
+  this.dpForm='RABBIT';this.dpPickTimer=0;this.dpSaved=null;this.dpDJUsed=false;this.dpFormAt=0;this._dwFd=0;this._dwPk=0;
   this.dpCakes=[];this.dpSlowTimer=0;this.dpStunTimer=0;this.dpFx=0;this.dpHamDone=false;this.dpCakeDone=false;
   return r;
 };
@@ -18934,6 +18935,19 @@ COMBAT_ENGINE.applyHit=function(attacker,defender,info){
     if(attacker&&attacker.jobId===ID&&attacker.dpForm==='DINO')m*=DMG_UP;
     if(defender&&defender.jobId===ID&&defender.dpForm==='TURTLE'&&!info.ignoreDefense)m*=DEF_MULT;
     if(m!==1)info=Object.assign({},info,{damage:Math.max(1,Math.round(info.damage*m))});
+  }
+  // 스킬1(뽁뽁이 망치) 시전 중에는 맞아도 피해만 받고 동작이 끊기지 않음
+  if(defender&&defender.jobId===ID&&defender.state==='ATTACK'&&defender.attackType==='SKILL1'&&defender.hp>0&&info&&!info.isExecute){
+    const pre={state:defender.state,stateTimer:defender.stateTimer,attackType:defender.attackType,attackHasHit:defender.attackHasHit,
+      attackInstanceId:defender.attackInstanceId,activeBeatIndex:defender.activeBeatIndex,x:defender.x,y:defender.y,vx:defender.vx,vy:defender.vy,
+      isBlocking:defender.isBlocking,hitstunTimer:defender.hitstunTimer,iaidoLineBox:defender.iaidoLineBox,shadowClones:defender.shadowClones,
+      rootTimer:defender.rootTimer,customStun:defender.customStun};
+    const res=hit0.call(this,attacker,defender,info);
+    if(res&&res.connected&&!res.guarded&&defender.hp>0&&defender.state!=='KO'){
+      Object.assign(defender,pre);
+      VFX.spawnHitSparks(defender.x,defender.y-100,'#bae6fd',6,.7);
+    }
+    return res;
   }
   return hit0.call(this,attacker,defender,info);
 };
@@ -19255,6 +19269,80 @@ RENDERER.drawFighter=function(ctx,f){
   if(f.dpSlowTimer>0)drawSlow(ctx,f);
   if(f.dpStunTimer>0&&f.state==='HITSTUN')drawStun(ctx,f);
 };
+
+/* ---------------- 온라인: 방장 기준으로 탈 종류 / 선택창 / 케이크 / 상태이상 동기화 ---------------- */
+(function(){
+  const N=window.NET;
+  if(!N||!N.packFighter||!N.applySnapshotSmoothly||N._dwSync)return;
+  N._dwSync=true;
+  const r1=v=>Math.round(v*10)/10;
+  const pack0=N.packFighter,apply0=N.applySnapshotSmoothly;
+  N.packFighter=function(f){
+    const s=pack0.call(this,f);
+    try{
+      if(f&&f.dpSlowTimer>0)s.dws=Math.round(f.dpSlowTimer);
+      if(f&&f.dpStunTimer>0)s.dwt=Math.round(f.dpStunTimer);
+      if(f&&f.jobId===ID){
+        s.dw=[Math.max(0,FORMS.indexOf(f.dpForm||'RABBIT')),Math.max(0,Math.round(f.dpPickTimer||0)),Math.round(f.dpFx||0),
+          (f.dpCakes||[]).slice(0,6).map(c=>[r1(c.x),r1(c.y),Math.round(c.rot*100)/100,c.dir,c.age|0])];
+      }
+    }catch(e){}
+    return s;
+  };
+  N.applySnapshotSmoothly=function(snap){
+    apply0.call(this,snap);
+    try{
+      if(!snap||typeof GAME==='undefined')return;
+      for(const [f,k] of [[GAME.p1,'p1'],[GAME.p2,'p2']]){
+        const s=snap[k];if(!f||!s)continue;
+        const own=this.role==='GUEST'&&f===GAME.p2;
+        // 케이크 이속 감소 / 망치 기절 표시 (공격받은 쪽이 어떤 캐릭터든)
+        const ws=s.dws||0,wt=s.dwt||0;
+        if(ws>(f.dpSlowTimer||0)||(f.dpSlowTimer||0)>ws+40)f.dpSlowTimer=ws;
+        if(wt>(f.dpStunTimer||0))f.dpStunTimer=wt;
+        if(f.jobId!==ID||!Array.isArray(s.dw))continue;
+        const v=s.dw,pt=v[1]|0,cd=f.cooldowns||{};
+        // 1) 탈 종류 (외형 + 패시브)
+        const nf=FORMS[v[0]]||'RABBIT';
+        if((f.dpForm||'RABBIT')!==nf){
+          f._dwFd=(f._dwFd||0)+1;
+          const ok=own?(!(f.dpPickTimer>0)&&pt===0&&performance.now()-(f.dpFormAt||0)>1000&&f._dwFd>=3):f._dwFd>=2;
+          if(ok){f.dpForm=nf;f.dpDJUsed=false;f.dpFx=Math.max(f.dpFx||0,v[2]|0);f._dwFd=0;}
+        }else f._dwFd=0;
+        // 2) 탈 선택창 (상대 화면에서도 보이도록)
+        if(!own){
+          if(pt>0){
+            if(!(f.dpPickTimer>0)){f.dpSaved=f.dpSaved||{s1:cd.SKILL1||0,s2:cd.SKILL2||0};f.dpPickTimer=pt;}
+            else if(Math.abs(f.dpPickTimer-pt)>20)f.dpPickTimer=pt;
+            f._dwPk=0;
+          }else if(f.dpPickTimer>0){
+            if(++f._dwPk>=2){f.dpPickTimer=0;f.dpSaved=null;f._dwPk=0;}
+          }else f._dwPk=0;
+        }
+        // 3) 날아가는 케이크 (로컬이 놓친 것은 채우고, 이미 끝난 것은 정리)
+        const S2=f.attacks&&f.attacks.SKILL2,spd=S2?S2.speed:11,grace=own?20:10;
+        const cakes=f.dpCakes||(f.dpCakes=[]),used=new Set();
+        for(const h of v[3]||[]){
+          const hx=h[0],hy=h[1],hd=h[3];
+          let best=-1,bd=1e9;
+          for(let i=0;i<cakes.length;i++){
+            if(used.has(i)||cakes[i].dir!==hd)continue;
+            const d=Math.abs(cakes[i].x-hx)+Math.abs(cakes[i].y-hy);
+            if(d<bd&&Math.abs(cakes[i].x-hx)<140){bd=d;best=i;}
+          }
+          if(best>=0){
+            used.add(best);const c=cakes[best];
+            if(bd>12){c.x+=(hx-c.x)*.5;c.y+=(hy-c.y)*.5;}
+          }else{
+            cakes.push({x:hx,y:hy,vx:hd*spd,vy:-4.2+.38*(h[4]|0),rot:h[2],dir:hd,age:h[4]|0});
+            used.add(cakes.length-1);
+          }
+        }
+        for(let i=cakes.length-1;i>=0;i--)if(!used.has(i)&&cakes[i].age>=grace)cakes.splice(i,1);
+      }
+    }catch(e){console.warn('[NET] doll worker sync failed',e);}
+  };
+})();
 })();
 </script>
 
@@ -19374,8 +19462,8 @@ function triggerLastStand(f,enemy){
   // shockwave: pushes nearby enemies away (no damage, no invulnerability for the scarecrow)
   if(enemy&&enemy.hp>0&&enemy.state!=='KO'&&Math.abs(enemy.x-f.x)<460){
     const hp0=enemy.hp,dir=enemy.x>=f.x?1:-1;
-    COMBAT_ENGINE.applyHit(f,enemy,{damage:0,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:26,blockstun:10,
-      knockbackX:30,knockbackY:-6,knockdown:false,guardBreak:true,hitstop:0,shake:0,direction:dir,sourceX:f.x,isHeavy:true});
+    COMBAT_ENGINE.applyHit(f,enemy,{damage:0,isSkill:true,ultGainAttacker:0,ultGainDefender:0,hitstun:34,blockstun:10,
+      knockbackX:55,knockbackY:-6,knockdown:false,guardBreak:true,hitstop:0,shake:0,direction:dir,sourceX:f.x,isHeavy:true});
     if(enemy.hp>0)enemy.hp=Math.max(hp0,enemy.hp);
   }
   VFX.triggerScreenFlash('#7f1d1d',.55);VFX.triggerShake(18);VFX.triggerHitstop(10);
