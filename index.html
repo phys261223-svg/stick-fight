@@ -31338,6 +31338,25 @@ function renderHistory(){
   for(const h of data.history)box.appendChild(row((h.win?'🟢 승리':'🔴 패배')+' · '+h.mode,names(h.my)+' vs '+names(h.foe)+' · '+new Date(h.at).toLocaleString('ko-KR'),h.score));
 }
 const KEYS=[['left','이동 왼쪽'],['right','이동 오른쪽'],['up','점프'],['down','아래'],['normal','평타'],['skill1','기술 1'],['skill2','기술 2'],['ultimate','궁극기']];
+/* ---------- 코드 입력 (계정당 코드별 1회, 사용 기록은 프로필과 함께 클라우드에 저장) ---------- */
+const REDEEM_CODES={'23127':{coins:5000,gems:100}};
+function redeemCode(raw){
+  const code=String(raw||'').trim();
+  if(!code){toast('코드를 입력해 주세요.',true);return false;}
+  if(!data||uid==='guest'){toast('로그인한 계정에서만 코드를 사용할 수 있어요.',true);return false;}
+  if(!cloud.ready){toast('저장 데이터를 불러오는 중이에요. 잠시 후 다시 시도해 주세요.',true);return false;}
+  const reward=Object.prototype.hasOwnProperty.call(REDEEM_CODES,code)?REDEEM_CODES[code]:null;
+  if(!reward){toast('올바르지 않은 코드예요.',true);return false;}
+  if(!data.redeemed||typeof data.redeemed!=='object'||Array.isArray(data.redeemed))data.redeemed={};
+  if(data.redeemed[code]){toast('이미 사용한 코드예요. (계정당 한 번만 가능해요)',true);return false;}
+  const before=JSON.stringify(data);
+  data.redeemed[code]=Date.now();
+  data.coins=(data.coins||0)+reward.coins;data.gems=(data.gems||0)+reward.gems;
+  if(!save()){data=JSON.parse(before);toast('저장하지 못했어요. 다시 시도해 주세요.',true);return false;}
+  cloudFlush();refresh();
+  toast('🎁 코드 보상! 코인 +'+reward.coins.toLocaleString()+' · 보석 +'+reward.gems);
+  return true;
+}
 function renderSettings(){
   const box=$('sflSet');box.textContent='';
   const btn=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=fn;return b;};
@@ -31346,6 +31365,16 @@ function renderSettings(){
   box.append(row('저사양 모드','빛 번짐 효과를 꺼서 렉을 줄입니다',btn(lowGfx?'켜짐':'꺼짐',()=>{lowGfx=!lowGfx;setPref('sfa_low',lowGfx);document.body.classList.toggle('sfl-low',lowGfx);$('sflRoster').textContent='';renderSettings();})));
   box.append(row('자동 전체화면','대전을 시작할 때 전체화면으로 바꿉니다',btn(autoFull?'켜짐':'꺼짐',()=>{autoFull=!autoFull;setPref('sfa_autofull',autoFull);renderSettings();})));
   for(const [k,label] of KEYS)box.append(row(label,'1P 키',btn(capture===k?'키를 누르세요':GAME.P1_CONTROLS[k].replace(/Key|Arrow|Digit/,''),()=>{capture=k;renderSettings();})));
+  {
+    const wrap=el('span',''),inp=document.createElement('input');
+    wrap.style.cssText='display:inline-flex;gap:6px;align-items:center';
+    inp.type='text';inp.inputMode='numeric';inp.autocomplete='off';inp.maxLength=32;inp.placeholder='코드 입력';inp.setAttribute('aria-label','코드 입력');
+    inp.style.cssText='width:120px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit;font:inherit;outline:none';
+    for(const ev of ['keydown','keyup','keypress'])inp.addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Enter'){e.preventDefault();ok.click();}});
+    const ok=btn('확인',()=>{if(redeemCode(inp.value)){inp.value='';renderSettings();}});
+    wrap.append(inp,ok);
+    box.append(row('코드 입력','계정당 코드별 한 번만 사용할 수 있어요',wrap));
+  }
   box.append(row('계정',userName,btn('🚪 로그아웃',()=>$('btnLogout').click())));
 }
 
