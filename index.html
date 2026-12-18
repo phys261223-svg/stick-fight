@@ -31080,8 +31080,94 @@ function toggleFull(){if(document.fullscreenElement)document.exitFullscreen();el
 let lastPose=0;
 let screen='lobby', uid='guest', userName='PLAYER', data, capture=null, recorded=false;
 
+/* ---------- 클라우드 저장 (Firebase: sfa_profiles/<uid>) ----------
+   프로필(data 전체: 캐릭터·코인·보석·업적·패스·미션·전적)을 계정에 저장해서
+   사이트 주소가 바뀌거나 다른 기기/브라우저로 들어가도 그대로 불러온다.
+   localStorage는 빠른 캐시로 계속 쓰고, savedAt이 더 최신인 쪽이 이긴다. */
+const cloud={ready:false,loading:false,timer:0,failNotified:false,pullTimer:0};
+function cloudRef(account){
+  try{if(!account||account==='guest'||!window.firebase||!firebase.database)return null;return firebase.database().ref('sfa_profiles/'+account);}catch(e){return null;}
+}
+function cloudSchedule(){
+  if(!cloud.ready||cloud.loading||uid==='guest'||!data)return;
+  clearTimeout(cloud.timer);cloud.timer=setTimeout(cloudFlush,1200);
+}
+function cloudFlush(){
+  clearTimeout(cloud.timer);cloud.timer=0;
+  const account=uid,ref=cloudRef(account);
+  if(!ref||!cloud.ready||!data)return Promise.resolve();
+  let json;try{json=JSON.stringify(data);}catch(e){return Promise.resolve();}
+  return ref.set({data:json,updatedAt:firebase.database.ServerValue.TIMESTAMP}).then(()=>{cloud.failNotified=false;}).catch(e=>{
+    console.warn('[클라우드] 저장 실패',e);
+    if(!cloud.failNotified){cloud.failNotified=true;try{toast('클라우드 저장에 실패했어요. 인터넷 연결과 Firebase 규칙을 확인해 주세요.',true);}catch(_){}}
+    if(uid===account&&!cloud.timer)cloud.timer=setTimeout(cloudFlush,8000);
+  });
+}
+function cloudApplyRemote(account,remote){
+  try{localStorage.setItem('sfa_profile_'+account,JSON.stringify(remote));}catch(e){}
+  load();
+  try{applyOwnedOrder();}catch(e){}
+  try{refresh();}catch(e){}
+  try{renderDrop();}catch(e){}
+  try{levelRefresh();}catch(e){}
+}
+/* 웰컴 보너스: 처음 가입한(클라우드 저장본도, 플레이 기록도 없는) 계정에 2,000코인을 딱 한 번.
+   Firebase welcomeRewards/<uid> 에 기록을 남겨서 기기를 바꾸거나 데이터를 지워도 다시 받을 수 없다. */
+const WELCOME_COINS=2000;
+function welcomeDeviceId(){
+  try{let id=localStorage.getItem('sfa_device_id');if(!id){id='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('sfa_device_id',id);}return id.slice(0,64);}catch(e){return 'unknown';}
+}
+async function welcomeClaim(account){
+  if(!data||data.welcomeClaimed||(data.games||0)>0||(data.xp||0)>0)return false;
+  try{
+    await firebase.database().ref('welcomeRewards/'+account).set({amount:WELCOME_COINS,claimedAt:firebase.database.ServerValue.TIMESTAMP,deviceId:welcomeDeviceId()});
+  }catch(e){return false;}   // 이미 받았거나 규칙/네트워크 문제 → 지급 안 함
+  if(uid!==account)return false;
+  data.coins=(data.coins||0)+WELCOME_COINS;data.welcomeClaimed=true;
+  save();
+  try{refresh();toast('🎁 웰컴 보너스 '+WELCOME_COINS.toLocaleString()+'코인을 받았어요!');}catch(e){}
+  return true;
+}
+async function cloudPull(account,manual){
+  const ref=cloudRef(account);
+  if(!ref){return;}
+  if(manual&&(cloud.timer||passBusy||GAME.phase!=='MAIN_MENU'))return;
+  try{
+    const snap=await Promise.race([ref.once('value'),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
+    if(uid!==account)return;
+    const v=snap.val();let remote=null;
+    if(v&&typeof v.data==='string'){try{remote=JSON.parse(v.data);}catch(e){}}
+    const valid=remote&&typeof remote==='object'&&!Array.isArray(remote);
+    const localAt=(data&&data.savedAt)||0;
+    if(valid&&(remote.savedAt||0)>localAt){
+      if(manual&&(cloud.timer||passBusy||GAME.phase!=='MAIN_MENU'))return;
+      cloud.ready=true;cloudApplyRemote(account,remote);
+    }else if(!valid||localAt>(remote.savedAt||0)){
+      cloud.ready=true;
+      if(!valid)await welcomeClaim(account);   // 클라우드에 저장본이 없는 새 계정만
+      if(uid!==account)return;
+      save();cloudFlush();   // 클라우드에 없거나 이쪽이 더 최신 → 올리기
+    }else cloud.ready=true;
+  }catch(e){
+    console.warn('[클라우드] 불러오기 실패',e);
+    if(uid===account&&!cloud.ready){
+      if(!cloud.failNotified){cloud.failNotified=true;try{toast('클라우드에서 저장 데이터를 불러오지 못했어요. 잠시 후 다시 시도할게요.',true);}catch(_){}}
+      clearTimeout(cloud.pullTimer);cloud.pullTimer=setTimeout(()=>{if(uid===account&&!cloud.ready)cloudPull(account,false);},8000);
+    }
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(cloud.timer)cloudFlush();}
+  else if(cloud.ready)cloudPull(uid,true);
+});
+window.addEventListener('pagehide',()=>{if(cloud.timer)cloudFlush();});
+
 /* ---------- 저장 데이터 (계정별, 이 브라우저) ---------- */
 function load(){
+  cloud.loading=true;
+  try{loadInner();}finally{cloud.loading=false;}
+}
+function loadInner(){
   let d={};try{d=JSON.parse(localStorage.getItem('sfa_profile_'+uid))||{};}catch(e){}
   data=Object.assign({fav:'STICKMAN',xp:0,coins:0,gems:0,games:0,wins:0,switchWins:0,onlineWins:0,aiHardWins:0,used:[],history:[],levelClaims:[]},d);
   if(!CONFIG.JOBS[data.fav])data.fav='STICKMAN';
@@ -31093,7 +31179,7 @@ function load(){
     data.accountGrants=Object.assign({},data.accountGrants,{windunder20261217:true});save();
   }
 }
-const save=()=>{try{localStorage.setItem('sfa_profile_'+uid,JSON.stringify(data));return true;}catch(e){console.warn('[프로필] 저장 실패',e);return false;}};
+const save=()=>{try{if(!cloud.loading&&uid!=='guest')data.savedAt=Date.now();localStorage.setItem('sfa_profile_'+uid,JSON.stringify(data));cloudSchedule();return true;}catch(e){console.warn('[프로필] 저장 실패',e);return false;}};
 const level=()=>1+Math.floor(data.xp/200);
 function levelRewardFor(milestone){
   const n=milestone/5,slot=n%4,section=Math.floor((n-1)/4);
@@ -31317,8 +31403,9 @@ function shopOwned(id){
   const r=RARITY_OF[id];if(!r||SHOP_PRICES[r]===0)return true;     // 일반 등급·등급표에 없는 캐릭터는 기본 지급
   return !!(data&&Array.isArray(data.owned)&&data.owned.includes(id));
 }
-function applyOwnedOrder(){                      // 기존 선택 화면들이 쓰는 JOB_ORDER에는 보유한 캐릭터만 남긴다
-  const arr=ALL_JOBS.filter(shopOwned);CONFIG.JOB_ORDER.length=0;CONFIG.JOB_ORDER.push(...arr);
+const netOn=()=>!!(window.NET&&NET.active);
+function applyOwnedOrder(){                      // 기존 선택 화면들이 쓰는 JOB_ORDER에는 보유한 캐릭터만 남긴다 (온라인 대전 중에는 전체 캐릭터)
+  const arr=netOn()?ALL_JOBS.filter(id=>CONFIG.JOBS[id]):ALL_JOBS.filter(shopOwned);CONFIG.JOB_ORDER.length=0;CONFIG.JOB_ORDER.push(...arr);
 }
 function shopAfterLoad(){
   if(!Array.isArray(data.owned)){                // 상점 도입 전 프로필: 이미 써 본 캐릭터는 그대로 보유 처리
@@ -31904,7 +31991,13 @@ function sync(){
   if(end&&GAME.subBannerText&&!GAME.subBannerText.includes('[Backspace]'))GAME.subBannerText+=' · 메인 화면 [Backspace]';
   if(GAME.phase==='MATCH_OVER'){if(!recorded&&record())recorded=true;}else recorded=false;
 }
-function loop(){requestAnimationFrame(loop);sync();animate();}
+let lastNetOn=false;
+function netRosterWatch(){
+  const on=netOn();if(on===lastNetOn)return;lastNetOn=on;
+  applyOwnedOrder();
+  if(!on&&data&&GAME.selectedJobs){for(const sd of ['P1','P2']){const j=GAME.selectedJobs[sd];if(typeof j==='string'&&!shopOwned(j))GAME.selectedJobs[sd]=data.fav;}}
+}
+function loop(){requestAnimationFrame(loop);try{netRosterWatch();}catch(e){}sync();animate();}
 
 const baseMenu=GAME.showMainMenu;
 GAME.showMainMenu=function(){
@@ -31929,7 +32022,9 @@ window.addEventListener('keydown',e=>{
 },true);
 
 if(window.OD&&OD.auth&&OD.auth.ready)firebase.auth().onAuthStateChanged(async user=>{
-  if(user){uid=user.uid;userName=OD.auth.label(user);shopUser=user;load();GAME.showMainMenu();}
+  if(cloud.timer)await cloudFlush();   // 계정이 바뀌기 전에 이전 계정 저장분 먼저 올리기
+  cloud.ready=false;clearTimeout(cloud.pullTimer);
+  if(user){uid=user.uid;userName=OD.auth.label(user);shopUser=user;load();GAME.showMainMenu();cloudPull(uid,false);}
   else{
     if(window.NET&&NET.active){await NET.leaveRoom(true);NET.updateModalView();}
     $('onlineModal')&&($('onlineModal').hidden=true);$('friendsModal').classList.remove('show');
