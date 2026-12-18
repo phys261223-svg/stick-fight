@@ -17183,12 +17183,10 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
       // The game's legacy click handler also edits both sides. Suppress it online;
       // NET.patchCanvasSelectClick owns all character-grid pointer input instead.
       const canvas = document.getElementById('gameCanvas');
-      if (canvas) canvas.addEventListener('click', (e) => {
-        if (this.active && GAME.phase === 'CHAR_SELECT') {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-        }
-      }, true);
+      // [수정] 새 캐릭터 선택창(GAME.handleCanvasClick 교체본)이 온라인 입력(내 쪽만 조작 + 상대에게 동기화)을
+      // 직접 처리하므로, 더 이상 온라인 클릭을 막지 않는다. 이전에는 여기서 클릭이 차단되어
+      // 랜덤픽/캐릭터/준비 버튼이 전부 안 눌리고 상대에게도 보이지 않았다.
+      void canvas;
     },
 
     // Allow Host/Guest to click the center roster grid directly for their own character
