@@ -31091,7 +31091,43 @@ function load(){
     data.accountGrants=Object.assign({},data.accountGrants,{windunder20261217:true});save();
   }
 }
-const save=()=>{try{localStorage.setItem('sfa_profile_'+uid,JSON.stringify(data));return true;}catch(e){console.warn('[프로필] 저장 실패',e);return false;}};
+/* ---------- 클라우드 저장 (Firebase sfa_profiles/{uid}) ---------- */
+let cloudTimer=0,cloudReady=false;
+const atKey=u=>'sfa_profile_at_'+u;
+const save=()=>{try{localStorage.setItem('sfa_profile_'+uid,JSON.stringify(data));try{localStorage.setItem(atKey(uid),String(Date.now()));}catch(e){}cloudSchedule();return true;}catch(e){console.warn('[프로필] 저장 실패',e);return false;}};
+function cloudSchedule(){if(!cloudReady||!shopUser||uid==='guest')return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,2500);}
+function cloudPush(){
+  clearTimeout(cloudTimer);
+  if(!cloudReady||!shopUser||uid==='guest'||typeof firebase==='undefined'||!firebase.database)return Promise.resolve(false);
+  let str=null,at=0;try{str=localStorage.getItem('sfa_profile_'+uid);at=Number(localStorage.getItem(atKey(uid)))||Date.now();}catch(e){}
+  if(!str||str.length>1900000)return Promise.resolve(false);
+  return firebase.database().ref('sfa_profiles/'+uid).set({data:str,updatedAt:at}).then(()=>true).catch(e=>{console.warn('[클라우드] 저장 실패',e);return false;});
+}
+async function cloudAfterLogin(user){
+  cloudReady=false;
+  if(!user||typeof firebase==='undefined'||!firebase.database)return;
+  const u=user.uid,db=firebase.database();
+  try{
+    const v=(await db.ref('sfa_profiles/'+u).once('value')).val();
+    if(uid!==u)return;
+    const localAt=Number(localStorage.getItem(atKey(u)))||0,cloudAt=v&&Number(v.updatedAt)||0;
+    if(v&&typeof v.data==='string'&&cloudAt>localAt){
+      localStorage.setItem('sfa_profile_'+u,v.data);localStorage.setItem(atKey(u),String(cloudAt));
+      load();refresh();try{passRefresh();}catch(e){}
+    }
+    cloudReady=true;
+    if(!v||localAt>cloudAt)await cloudPush();
+  }catch(e){console.warn('[클라우드] 불러오기 실패',e);return;}
+  try{
+    const wr=db.ref('welcomeRewards/'+u);
+    if(!(await wr.once('value')).exists()){
+      await wr.set({amount:2000,claimedAt:firebase.database.ServerValue.TIMESTAMP});
+      if(uid===u){data.coins=(Number(data.coins)||0)+2000;save();refresh();try{passRefresh();}catch(e){}toast('환영 보상! 코인 +2,000');}
+    }
+  }catch(e){console.warn('[환영 보상] 실패',e);}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPush();});
+window.addEventListener('pagehide',()=>{cloudPush();});
 const level=()=>1+Math.floor(data.xp/200);
 function levelRewardFor(milestone){
   const n=milestone/5,slot=n%4,section=Math.floor((n-1)/4);
@@ -31250,6 +31286,42 @@ function renderHistory(){
   for(const h of data.history)box.appendChild(row((h.win?'🟢 승리':'🔴 패배')+' · '+h.mode,names(h.my)+' vs '+names(h.foe)+' · '+new Date(h.at).toLocaleString('ko-KR'),h.score));
 }
 const KEYS=[['left','이동 왼쪽'],['right','이동 오른쪽'],['up','점프'],['down','아래'],['normal','평타'],['skill1','기술 1'],['skill2','기술 2'],['ultimate','궁극기']];
+/* ---------- 쿠폰 코드 (계정당 1회, Firebase에 사용 기록 저장) ---------- */
+const REDEEM_CODES={'23127':{coins:5000,gems:100}};
+let redeemBusy=false;
+async function redeemCode(raw){
+  if(redeemBusy)return false;
+  const code=String(raw||'').trim().toUpperCase();
+  if(!code){toast('코드를 입력해 주세요.',true);return false;}
+  const reward=REDEEM_CODES[code];
+  if(!reward){toast('올바르지 않은 코드예요.',true);return false;}
+  if(!shopUser||!shopUser.uid||typeof firebase==='undefined'||!firebase.database){toast('로그인한 상태에서만 코드를 사용할 수 있어요.',true);return false;}
+  redeemBusy=true;
+  try{
+    const ref=firebase.database().ref('redeemedCodes/'+shopUser.uid+'/'+code);
+    const res=await ref.transaction(cur=>cur===null||cur===undefined?{at:Date.now()}:undefined);
+    if(!res.committed){toast('이미 사용한 코드예요. (계정당 1회)',true);return false;}
+  }catch(e){
+    console.warn('[코드] 확인 실패',e);
+    toast('코드를 확인하지 못했어요. 인터넷 연결과 Firebase 규칙(redeemedCodes)을 확인해 주세요.',true);
+    return false;
+  }finally{redeemBusy=false;}
+  data.coins=(Number(data.coins)||0)+reward.coins;
+  data.gems=(Number(data.gems)||0)+reward.gems;
+  save();refresh();try{passRefresh();}catch(e){}
+  toast('코드 사용 완료! 코인 +'+reward.coins.toLocaleString()+' · 보석 +'+reward.gems);
+  return true;
+}
+function redeemControl(){
+  const wrap=el('div');wrap.style.cssText='display:flex;gap:8px;align-items:center';
+  const inp=el('input');inp.type='text';inp.placeholder='코드 입력';inp.maxLength=32;inp.autocomplete='off';
+  inp.style.cssText='width:130px;padding:8px 10px;border-radius:8px;border:1px solid #5b5fb0;background:#0a1140;color:#fff;font:700 14px "Noto Sans KR",sans-serif;outline:none';
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go2();});
+  inp.addEventListener('keyup',e=>e.stopPropagation());
+  const b=el('button','','사용');b.type='button';
+  const go2=async()=>{if(await redeemCode(inp.value))inp.value='';};
+  b.onclick=go2;wrap.append(inp,b);return wrap;
+}
 function renderSettings(){
   const box=$('sflSet');box.textContent='';
   const btn=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=fn;return b;};
@@ -31258,7 +31330,8 @@ function renderSettings(){
   box.append(row('저사양 모드','빛 번짐 효과를 꺼서 렉을 줄입니다',btn(lowGfx?'켜짐':'꺼짐',()=>{lowGfx=!lowGfx;setPref('sfa_low',lowGfx);document.body.classList.toggle('sfl-low',lowGfx);$('sflRoster').textContent='';renderSettings();})));
   box.append(row('자동 전체화면','대전을 시작할 때 전체화면으로 바꿉니다',btn(autoFull?'켜짐':'꺼짐',()=>{autoFull=!autoFull;setPref('sfa_autofull',autoFull);renderSettings();})));
   for(const [k,label] of KEYS)box.append(row(label,'1P 키',btn(capture===k?'키를 누르세요':GAME.P1_CONTROLS[k].replace(/Key|Arrow|Digit/,''),()=>{capture=k;renderSettings();})));
-  box.append(row('계정',userName,btn('🚪 로그아웃',()=>$('btnLogout').click())));
+  box.append(row('코드 입력','계정당 1회만 사용할 수 있어요',redeemControl()));
+  box.append(row('계정',userName,btn('🚪 로그아웃',async()=>{try{await cloudPush();}catch(e){}$('btnLogout').click();})));
 }
 
 /* ================= 상점 · 캐릭터 보유 ================= */
@@ -31316,8 +31389,20 @@ function shopOwned(id){
   return !!(data&&Array.isArray(data.owned)&&data.owned.includes(id));
 }
 function applyOwnedOrder(){                      // 기존 선택 화면들이 쓰는 JOB_ORDER에는 보유한 캐릭터만 남긴다
-  const arr=ALL_JOBS.filter(shopOwned);CONFIG.JOB_ORDER.length=0;CONFIG.JOB_ORDER.push(...arr);
+  /* 온라인 대전 중에는 보유 여부와 상관없이 전체 캐릭터를 쓸 수 있다 */
+  const online=typeof NET!=='undefined'&&NET&&NET.active;
+  const arr=online?ALL_JOBS.slice():ALL_JOBS.filter(shopOwned);CONFIG.JOB_ORDER.length=0;CONFIG.JOB_ORDER.push(...arr);
 }
+/* 방에 들어가거나 나갈 때(NET.active 변경) 캐릭터 목록을 자동으로 전환 */
+(()=>{if(typeof NET==='undefined'||!NET||NET.__allJobsHook)return;let v=!!NET.active;
+  Object.defineProperty(NET,'__allJobsHook',{value:true});
+  Object.defineProperty(NET,'active',{configurable:true,enumerable:true,get(){return v;},set(x){
+    const was=v;v=x;
+    try{applyOwnedOrder();
+      if(was&&!x&&GAME&&GAME.selectedJobs){const fb=CONFIG.JOB_ORDER.includes(data&&data.fav)?data.fav:CONFIG.JOB_ORDER[0];
+        for(const k of ['P1','P2'])if(!CONFIG.JOB_ORDER.includes(GAME.selectedJobs[k]))GAME.selectedJobs[k]=fb;}
+    }catch(e){console.warn('[온라인 전체 해금]',e);}
+  }});})();
 function shopAfterLoad(){
   if(!Array.isArray(data.owned)){                // 상점 도입 전 프로필: 이미 써 본 캐릭터는 그대로 보유 처리
     const keep=new Set([...(data.used||[]),data.fav]);
@@ -31838,7 +31923,7 @@ root.addEventListener('click',e=>{
 /* 로비 계열 화면에서는 게임 단축키를 막고 Esc/키 설정만 처리 */
 window.addEventListener('keydown',e=>{
   if(root.hidden||!$('authGate').hidden)return;
-  if(e.target.closest&&e.target.closest('#onlineModal,#friendsModal'))return;
+  if(e.target.closest&&e.target.closest('#onlineModal,#friendsModal,#sflSet input'))return;
   e.stopPropagation();
   if(capture){e.preventDefault();if(e.code!=='Escape')GAME.P1_CONTROLS[capture]=e.code;capture=null;renderSettings();}
   else if(e.code==='Escape'){
@@ -31927,8 +32012,8 @@ window.addEventListener('keydown',e=>{
 },true);
 
 if(window.OD&&OD.auth&&OD.auth.ready)firebase.auth().onAuthStateChanged(async user=>{
-  if(user){uid=user.uid;userName=OD.auth.label(user);shopUser=user;load();GAME.showMainMenu();}
-  else{
+  if(user){uid=user.uid;userName=OD.auth.label(user);shopUser=user;cloudReady=false;load();GAME.showMainMenu();cloudAfterLogin(user);}
+  else{cloudReady=false;clearTimeout(cloudTimer);
     if(window.NET&&NET.active){await NET.leaveRoom(true);NET.updateModalView();}
     $('onlineModal')&&($('onlineModal').hidden=true);$('friendsModal').classList.remove('show');
     shopUser=null;uid='guest';userName='PLAYER';load();GAME.showMainMenu();
