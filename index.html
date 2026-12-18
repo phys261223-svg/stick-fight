@@ -30508,6 +30508,13 @@ window.addEventListener('pointerdown',e=>{if(GAME.phase!=='CHAR_SELECT'||e.targe
  if(y>=RY&&y<=RY+112)drag={x,s:scroll};if(online())e.stopPropagation();},true);
 window.addEventListener('pointermove',e=>{if(!drag||GAME.phase!=='CHAR_SELECT')return;const d=toWorld(e)[0]-drag.x;if(Math.abs(d)>8)moved=true;if(moved){scroll=drag.s-d;clamp();}});
 window.addEventListener('pointerup',()=>drag=null);window.addEventListener('pointercancel',()=>drag=null);
+/* 온라인 중에는 기존 코드가 캔버스 click을 막아서(NET.patchOnlineSelectionFlow) 위의 클릭 처리가 실행되지 않았다.
+   → 온라인 캐릭터 선택 클릭(랜덤 픽·캐릭터·READY)을 window 캡처 단계에서 한 번만 직접 처리한다. */
+window.addEventListener('click',e=>{
+  if(GAME.phase!=='CHAR_SELECT'||!online()||e.target!==GAME.canvas)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  GAME.handleCanvasClick(e);
+},true);
 window.addEventListener('wheel',e=>{if(GAME.phase==='CHAR_SELECT'&&e.target===GAME.canvas){scroll+=e.deltaY+e.deltaX;clamp();e.preventDefault();}},{passive:false});
 })();
 </script>
