@@ -31092,10 +31092,10 @@ function load(){
   }
 }
 /* ---------- 클라우드 저장 (Firebase sfa_profiles/{uid}) ---------- */
-let cloudTimer=0,cloudReady=false,cloudOkShown=false,cloudFailAt=0;
+let cloudTimer=0,cloudReady=false,cloudOkShown=false,cloudFailAt=0,preLoad={exists:false,rev:0};
 function cloudFail(what,e){if(Date.now()-cloudFailAt<30000)return;cloudFailAt=Date.now();try{toast('☁️ 클라우드 '+what+': '+((e&&(e.code||e.message))||'오류')+' (Firebase 규칙 게시·로그인 상태 확인)',true);}catch(_){}}
 const atKey=u=>'sfa_profile_at_'+u;
-const save=()=>{try{localStorage.setItem('sfa_profile_'+uid,JSON.stringify(data));try{localStorage.setItem(atKey(uid),String(Date.now()));}catch(e){}cloudSchedule();return true;}catch(e){console.warn('[프로필] 저장 실패',e);return false;}};
+const save=()=>{try{data.rev=(Number(data.rev)||0)+1;localStorage.setItem('sfa_profile_'+uid,JSON.stringify(data));try{localStorage.setItem(atKey(uid),String(Date.now()));}catch(e){}cloudSchedule();return true;}catch(e){console.warn('[프로필] 저장 실패',e);return false;}};
 function cloudSchedule(){if(!cloudReady||!shopUser||uid==='guest')return;clearTimeout(cloudTimer);cloudTimer=setTimeout(cloudPush,2500);}
 function cloudPush(){
   clearTimeout(cloudTimer);
@@ -31115,16 +31115,18 @@ async function cloudAfterLogin(user,tries=0){
     /* 진행도는 줄어들 수 없다(경험치·패스·보유 캐릭터·숙련도). 진행도가 더 높은 쪽을 항상 보존해서
        새 기기의 빈 프로필이 기존 데이터를 덮어쓰지 못하게 한다. */
     const prog=d=>{if(!d||typeof d!=='object')return 0;let m=0;if(d.mastery&&typeof d.mastery==='object')for(const k in d.mastery)m+=Number(d.mastery[k]&&d.mastery[k].points)||0;
-      return (Number(d.xp)||0)+(Number(d.passXp)||0)+(Number(d.games)||0)*5+(Array.isArray(d.owned)?d.owned.length:0)*50+(Array.isArray(d.history)?d.history.length:0)+m;};
+      return (Number(d.xp)||0)+(Number(d.passXp)||0)+(Number(d.games)||0)*5+(Number(d.wins)||0)*5+(Array.isArray(d.owned)?d.owned.length:0)*50+(Array.isArray(d.passClaimed)?d.passClaimed.length:0)*10+(Array.isArray(d.history)?d.history.length:0)+m;};
     let cloudData=null;if(v&&typeof v.data==='string'){try{cloudData=JSON.parse(v.data);}catch(e){}}
-    const localExists=localStorage.getItem('sfa_profile_'+u)!==null,cp=prog(cloudData),lp=prog(data);
-    const useCloud=!!cloudData&&(!localExists||cp>lp||(cp===lp&&cloudAt>localAt));
+    /* 판단 기준: (1) 이 기기에 로그인 전부터 저장된 데이터가 없으면 클라우드, (2) 진행도(경험치·패스·승수·보유 캐릭터·숙련도)가 더 높은 쪽,
+       (3) 진행도가 같으면(재화만 바뀐 경우 등) 저장 횟수(rev)가 더 큰 쪽, 같으면 이 기기. 로그인 직후의 자동 정리 저장은 로그인 전 값(preLoad)으로 판단해서 영향을 주지 않는다. */
+    const cp=prog(cloudData),lp=prog(data),cloudRev=Number(cloudData&&cloudData.rev)||0;
+    const useCloud=!!cloudData&&(!preLoad.exists||(cp!==lp?cp>lp:cloudRev>preLoad.rev));
     if(useCloud){
       localStorage.setItem('sfa_profile_'+u,v.data);localStorage.setItem(atKey(u),String(cloudAt||Date.now()));
       load();refresh();try{passRefresh();toast('☁️ 클라우드 데이터를 불러왔어요');}catch(e){}
     }
     cloudReady=true;
-    if(!useCloud){if(!localExists)save();else{try{localStorage.setItem(atKey(u),String(Date.now()));}catch(e){}}await cloudPush();}
+    if(!useCloud){if(!preLoad.exists)save();else{try{localStorage.setItem(atKey(u),String(Date.now()));}catch(e){}}await cloudPush();}
   }catch(e){console.warn('[클라우드] 불러오기 실패',e);cloudFail('불러오기 실패',e);if(tries<3)setTimeout(()=>{if(uid===user.uid&&!cloudReady)cloudAfterLogin(user,tries+1);},6000);return;}
   try{
     const wr=db.ref('welcomeRewards/'+u);
@@ -31330,6 +31332,39 @@ function redeemControl(){
   const go2=async()=>{if(await redeemCode(inp.value))inp.value='';};
   b.onclick=go2;wrap.append(inp,b);return wrap;
 }
+/* ---------- 클라우드 상태 확인 / 수동 저장 · 불러오기 (설정 화면) ---------- */
+let cloudInfoCache={at:0,uid:'',text:''};
+function cloudControl(){
+  const wrap=el('div');wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:420px';
+  const info=el('div','','');info.style.cssText='width:100%;font-size:12px;opacity:.9;text-align:right;line-height:1.5';
+  const mk=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=fn;return b;};
+  const canUse=()=>shopUser&&uid!=='guest'&&typeof firebase!=='undefined'&&firebase.database;
+  const readCloud=async()=>{const v=(await firebase.database().ref('sfa_profiles/'+uid).once('value')).val();return v&&typeof v.data==='string'?v:null;};
+  const describe=v=>{const d=JSON.parse(v.data);return '☁️ '+new Date(Number(v.updatedAt)||0).toLocaleString()+' · 코인 '+(Number(d.coins)||0).toLocaleString()+' · 보석 '+(Number(d.gems)||0)+' · 보유 캐릭터 '+((d.owned||[]).length)+'개 · Lv.'+(1+Math.floor((Number(d.xp)||0)/200));};
+  const check=async(force)=>{
+    if(!canUse()){info.textContent='로그인 후 확인할 수 있어요';return;}
+    if(!force&&cloudInfoCache.uid===uid&&Date.now()-cloudInfoCache.at<15000){info.textContent=cloudInfoCache.text;return;}
+    info.textContent='클라우드 확인 중...';
+    try{const v=await readCloud();const t=v?describe(v):'☁️ 클라우드에 저장된 데이터가 없어요';cloudInfoCache={at:Date.now(),uid,text:t};info.textContent=t;}
+    catch(e){info.textContent='☁️ 확인 실패: '+((e&&(e.code||e.message))||'오류');}
+  };
+  const pushBtn=mk('지금 저장',async()=>{
+    if(!canUse()){toast('로그인한 상태에서만 가능해요.',true);return;}
+    if(!cloudReady){toast('아직 클라우드 연결 중이에요. 잠시 후 다시 눌러 주세요.',true);return;}
+    save();const ok=await cloudPush();toast(ok?'☁️ 클라우드에 저장됐어요':'클라우드 저장 실패 (Firebase 규칙·로그인 확인)',!ok);check(true);
+  });
+  const pullBtn=mk('클라우드에서 불러오기',async()=>{
+    if(!canUse()){toast('로그인한 상태에서만 가능해요.',true);return;}
+    try{
+      const v=await readCloud();if(!v){toast('클라우드에 저장된 데이터가 없어요.',true);return;}
+      if(!confirm('이 기기의 데이터를 클라우드 데이터로 바꿉니다. 계속할까요?'))return;
+      localStorage.setItem('sfa_profile_'+uid,v.data);localStorage.setItem(atKey(uid),String(Number(v.updatedAt)||Date.now()));
+      load();cloudReady=true;refresh();try{passRefresh();}catch(e){}
+      toast('☁️ 클라우드 데이터를 불러왔어요');renderSettings();
+    }catch(e){toast('불러오기 실패: '+((e&&(e.code||e.message))||'오류'),true);}
+  });
+  wrap.append(info,pushBtn,pullBtn);check(false);return wrap;
+}
 function renderSettings(){
   const box=$('sflSet');box.textContent='';
   const btn=(label,fn)=>{const b=el('button','',label);b.type='button';b.onclick=fn;return b;};
@@ -31338,6 +31373,7 @@ function renderSettings(){
   box.append(row('저사양 모드','빛 번짐 효과를 꺼서 렉을 줄입니다',btn(lowGfx?'켜짐':'꺼짐',()=>{lowGfx=!lowGfx;setPref('sfa_low',lowGfx);document.body.classList.toggle('sfl-low',lowGfx);$('sflRoster').textContent='';renderSettings();})));
   box.append(row('자동 전체화면','대전을 시작할 때 전체화면으로 바꿉니다',btn(autoFull?'켜짐':'꺼짐',()=>{autoFull=!autoFull;setPref('sfa_autofull',autoFull);renderSettings();})));
   for(const [k,label] of KEYS)box.append(row(label,'1P 키',btn(capture===k?'키를 누르세요':GAME.P1_CONTROLS[k].replace(/Key|Arrow|Digit/,''),()=>{capture=k;renderSettings();})));
+  box.append(row('클라우드 저장','다른 기기에서도 계정 데이터를 불러옵니다',cloudControl()));
   box.append(row('코드 입력','계정당 1회만 사용할 수 있어요',redeemControl()));
   box.append(row('계정',userName,btn('🚪 로그아웃',async()=>{try{await cloudPush();}catch(e){}$('btnLogout').click();})));
 }
@@ -32020,7 +32056,7 @@ window.addEventListener('keydown',e=>{
 },true);
 
 if(window.OD&&OD.auth&&OD.auth.ready)firebase.auth().onAuthStateChanged(async user=>{
-  if(user){uid=user.uid;userName=OD.auth.label(user);shopUser=user;cloudReady=false;load();GAME.showMainMenu();cloudAfterLogin(user);}
+  if(user){uid=user.uid;userName=OD.auth.label(user);shopUser=user;cloudReady=false;try{const _raw=localStorage.getItem('sfa_profile_'+user.uid);preLoad={exists:_raw!==null,rev:_raw?(Number(JSON.parse(_raw).rev)||0):0};}catch(e){preLoad={exists:false,rev:0};}load();GAME.showMainMenu();cloudAfterLogin(user);}
   else{cloudReady=false;clearTimeout(cloudTimer);
     if(window.NET&&NET.active){await NET.leaveRoom(true);NET.updateModalView();}
     $('onlineModal')&&($('onlineModal').hidden=true);$('friendsModal').classList.remove('show');
