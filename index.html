@@ -14660,7 +14660,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
           this.accumulator += delta;
           let steps = 0;
           const online = typeof NET !== 'undefined' && NET.active;
-          if (online) { this._frameCost = (this._frameCost || 16.7)*.92 + Math.max(0,delta)*.08; if(this._frameCost>20.5 || (this._workCost||0)>12) { this._lowFx=true; this._fxGoodFrames=0; } else if(this._frameCost<17.5 && (this._workCost||0)<9) { this._fxGoodFrames=(this._fxGoodFrames||0)+1; if(this._fxGoodFrames>=90)this._lowFx=false; } else this._fxGoodFrames=0; } else { this._lowFx=false; this._frameCost=16.7; this._fxGoodFrames=0; }
+          if (online) { this._frameCost = (this._frameCost || 16.7)*.92 + Math.max(0,delta)*.08; if(this._frameCost>18.8 || (this._workCost||0)>10) { this._lowFx=true; this._fxGoodFrames=0; } else if(this._frameCost<17.3 && (this._workCost||0)<8) { this._fxGoodFrames=(this._fxGoodFrames||0)+1; if(this._fxGoodFrames>=150)this._lowFx=false; } else this._fxGoodFrames=0; } else { this._lowFx=false; this._frameCost=16.7; this._fxGoodFrames=0; }
           const workStart=performance.now();
           const limit = online ? 3 : 6;
           while (this.accumulator >= this.stepMs && steps++ < limit) {
@@ -15033,7 +15033,10 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'stun:stun2.l.google.com:19302' },
-    { urls: 'stun:stun.cloudflare.com:3478' }
+    { urls: 'stun:stun.cloudflare.com:3478' },
+    { urls: 'stun:stun3.l.google.com:19302' },
+    { urls: 'stun:stun4.l.google.com:19302' },
+    { urls: 'stun:global.stun.twilio.com:3478' }
   ];
 
   // 8-bit compact action bitmask
@@ -15790,7 +15793,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
     // 3. WEBRTC P2P DATA CHANNEL (UDP-like zero-lag transport)
     // =========================================================================
     setupPeerConnection() {
-      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 4 });
       this.pc = pc;
       this._iceCandidateQueue = [];
       const generation = ++this._connectionGeneration;
@@ -30975,7 +30978,7 @@ body.sfl-low *{backdrop-filter:none!important}
     <div class="stage">
       <nav class="side"><button class="box tile" data-go="chars"><span>⚔️</span>캐릭터</button><button class="box tile" data-go="ach"><span>🏆</span>업적</button><button class="box tile" data-go="shop"><span>🛒</span>상점</button></nav>
       <div class="hero"><canvas data-hero width="640" height="520"></canvas><div class="plate"><b data-name></b><span data-tag></span></div></div>
-      <nav class="side"><button class="box tile" id="sflFriends"><span>👥</span>친구</button><button class="box tile" data-go="history"><span>📋</span>전투기록</button></nav>
+      <nav class="side"><button class="box tile" id="sflFriends"><span>👥</span>친구</button><button class="box tile" data-go="history"><span>📋</span>전투기록</button><button class="box tile" data-go="ranking"><span>🏅</span>랭킹</button></nav>
     </div>
     <div class="bottom"><div class="pass-mission-group"><button class="pass-entry" id="passEntry" data-go="pass" type="button" aria-label="50단계 무료 파이터 패스 열기"><span id="passEntryBadge" class="pass-badge" hidden></span><b>파이터 패스</b><small id="passEntryLevel">0 / 50단계</small><div class="entry-meter"><i id="passEntryFill"></i></div></button><button class="mission-entry" id="missionEntry" data-go="missions" type="button" aria-label="오늘의 전투 미션 열기"><span id="missionEntryBadge" class="mission-entry-badge" hidden></span><span class="mission-entry-icon" aria-hidden="true">🎯</span><b>미션</b><small id="missionEntryProgress">오늘의 임무 0 / 4</small></button></div><button class="play" data-go="modes">PLAY</button></div>
   </section>
@@ -31002,6 +31005,7 @@ body.sfl-low *{backdrop-filter:none!important}
 
   <section class="scr" data-scr="ach"><div class="top head"><button class="box back" data-go="lobby">← 뒤로가기</button><h2>업적</h2><span></span></div><div class="body"><div class="list" id="sflAch"></div></div></section>
   <section class="scr" data-scr="history"><div class="top head"><button class="box back" data-go="lobby">← 뒤로가기</button><h2>전투 기록</h2><span></span></div><div class="body"><div class="list" id="sflHist"></div></div></section>
+  <section class="scr" data-scr="ranking"><div class="top head"><button class="box back" data-go="lobby">← 뒤로가기</button><h2>랭킹</h2><span></span></div><div class="body"><div class="list" id="sflRank"></div></div></section>
   <section class="scr" data-scr="settings"><div class="top head"><button class="box back" data-go="lobby">← 뒤로가기</button><h2>설정</h2><span></span></div><div class="body"><div class="list" id="sflSet"></div></div></section>
   <!-- 상점 -->
   <section class="scr" data-scr="shop">
@@ -31069,7 +31073,7 @@ let lowGfx=pref('sfa_low',/CrOS/.test(navigator.userAgent)), autoFull=pref('sfa_
 document.body.classList.toggle('sfl-low',lowGfx);
 /* 빛 번짐(shadowBlur)은 저사양 기기에서 가장 무거운 그리기라 저사양 모드에서는 0으로 만든다 */
 (()=>{const P=CanvasRenderingContext2D.prototype,d=Object.getOwnPropertyDescriptor(P,'shadowBlur');
-  Object.defineProperty(P,'shadowBlur',{configurable:true,enumerable:true,get:d.get,set(v){d.set.call(this,lowGfx?0:v);}});})();
+  Object.defineProperty(P,'shadowBlur',{configurable:true,enumerable:true,get:d.get,set(v){d.set.call(this,(lowGfx||(typeof GAME!=='undefined'&&GAME&&GAME._lowFx))?0:v);}});})();
 /* 로비가 덮고 있는 동안에는 뒤의 게임 화면을 그리지 않는다 */
 const baseDraw=RENDERER.draw;RENDERER.draw=function(c,g){if(g.phase!=='MAIN_MENU')return baseDraw.apply(this,arguments);};
 GAME.drawMainMenu=function(){};
@@ -31102,7 +31106,7 @@ function cloudPush(){
   if(!cloudReady||!shopUser||uid==='guest'||typeof firebase==='undefined'||!firebase.database)return Promise.resolve(false);
   let str=null,at=0;try{str=localStorage.getItem('sfa_profile_'+uid);at=Number(localStorage.getItem(atKey(uid)))||Date.now();}catch(e){}
   if(!str||str.length>1900000)return Promise.resolve(false);
-  return firebase.database().ref('sfa_profiles/'+uid).set({data:str,updatedAt:at}).then(()=>{if(!cloudOkShown){cloudOkShown=true;try{toast('☁️ 클라우드에 저장됐어요');}catch(e){}}return true;}).catch(e=>{console.warn('[클라우드] 저장 실패',e);cloudFail('저장 실패',e);return false;});
+  return firebase.database().ref('sfa_profiles/'+uid).set({data:str,updatedAt:at}).then(()=>{if(!cloudOkShown){cloudOkShown=true;try{toast('☁️ 클라우드에 저장됐어요');}catch(e){}}rankPublish(false);return true;}).catch(e=>{console.warn('[클라우드] 저장 실패',e);cloudFail('저장 실패',e);return false;});
 }
 async function cloudAfterLogin(user,tries=0){
   cloudReady=false;
@@ -31127,6 +31131,7 @@ async function cloudAfterLogin(user,tries=0){
     }
     cloudReady=true;
     if(!useCloud){if(!preLoad.exists)save();else{try{localStorage.setItem(atKey(u),String(Date.now()));}catch(e){}}await cloudPush();}
+    rankPublish(true);
   }catch(e){console.warn('[클라우드] 불러오기 실패',e);cloudFail('불러오기 실패',e);if(tries<3)setTimeout(()=>{if(uid===user.uid&&!cloudReady)cloudAfterLogin(user,tries+1);},6000);return;}
   try{
     const wr=db.ref('welcomeRewards/'+u);
@@ -31230,6 +31235,7 @@ function animate(){
 function go(name){
   if(name==='shop'&&screen!=='shop')shopPrev=screen;
   screen=name;capture=null;closeLevelRewards();
+  if(name==='ranking')rankStart();else rankStop();
   if(name!=='pass')$('dropModal').hidden=true;
   closeAiDifficulty(false);
   root.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.dataset.scr===name));
@@ -31246,6 +31252,7 @@ function refresh(){
   if(screen==='chars')renderChars();
   if(screen==='ach')renderAch();
   if(screen==='history')renderHistory();
+  if(screen==='ranking')renderRanking();
   if(screen==='settings')renderSettings();
   if(screen==='shop')renderShop();
   passRefresh();
@@ -31287,6 +31294,43 @@ function renderAch(){
    ['단골 파이터','대전 30회 완료',data.games,30],['환상의 팀워크','2대2 교차에서 1승',data.switchWins,1],['온라인 강자','온라인 대전 1승',data.onlineWins,1],
    ['AI 정복자','난이도 어려움 AI에게 승리',data.aiHardWins,1],['다재다능','캐릭터 5종으로 대전',data.used.length,5],['모두의 달인','모든 캐릭터로 대전',data.used.length,total]
   ].forEach(([t,sub,v,goal])=>box.appendChild(row((v>=goal?'🏆 ':'🔒 ')+t,sub,v>=goal?'달성':Math.min(v,goal)+' / '+goal,v<goal)));
+}
+/* ---------- 랭킹 (실시간 플레이어 레벨 순위, Firebase sfa_ranking) ---------- */
+let rankRef=null,rankRows=null,rankErr='',rankSent={uid:'',xp:-1,name:''};
+function rankPublish(force){
+  try{
+    if(!shopUser||uid==='guest'||!data||typeof firebase==='undefined'||!firebase.database)return;
+    const xp=Math.max(0,Math.floor(Number(data.xp)||0)),name=String(userName||'PLAYER').slice(0,30);
+    if(!force&&rankSent.uid===uid&&rankSent.xp===xp&&rankSent.name===name)return;
+    rankSent={uid,xp,name};
+    firebase.database().ref('sfa_ranking/'+uid).set({name,level:1+Math.floor(xp/200),xp,updatedAt:Date.now()}).catch(e=>{rankSent={uid:'',xp:-1,name:''};console.warn('[랭킹] 등록 실패',e);});
+  }catch(e){console.warn('[랭킹]',e);}
+}
+function rankStop(){if(rankRef){try{rankRef.off();}catch(e){}rankRef=null;}}
+function rankStart(){
+  rankStop();rankRows=null;rankErr='';
+  if(!shopUser||uid==='guest'||typeof firebase==='undefined'||!firebase.database){rankErr='로그인한 뒤에 볼 수 있어요.';renderRanking();return;}
+  rankPublish(true);
+  renderRanking();
+  rankRef=firebase.database().ref('sfa_ranking').orderByChild('xp').limitToLast(100);
+  rankRef.on('value',snap=>{
+    const a=[];snap.forEach(c=>{const v=c.val()||{};a.push({uid:c.key,name:String(v.name||'PLAYER'),level:Math.max(1,Number(v.level)||1),xp:Number(v.xp)||0});});
+    a.sort((x,y)=>y.xp-x.xp||x.name.localeCompare(y.name));rankRows=a;rankErr='';if(screen==='ranking')renderRanking();
+  },e=>{rankErr='랭킹을 불러오지 못했어요: '+((e&&(e.code||e.message))||'오류')+' (Firebase 규칙 확인)';if(screen==='ranking')renderRanking();});
+}
+function renderRanking(){
+  const box=$('sflRank');if(!box)return;box.textContent='';
+  box.appendChild(row('🏅 실시간 플레이어 레벨 순위','상위 100명 · 대전을 하면 바로 갱신돼요',''));
+  if(rankErr){box.appendChild(row(rankErr,'',''));return;}
+  if(!rankRows){box.appendChild(row('불러오는 중...','',''));return;}
+  const me=rankRows.findIndex(r=>r.uid===uid);
+  box.appendChild(row(me>=0?'내 순위 '+(me+1)+'위':'내 순위 (상위 100위 밖)','내 레벨 Lv. '+level(),'Lv. '+level()));
+  if(!rankRows.length){box.appendChild(row('아직 등록된 플레이어가 없어요.','',''));return;}
+  const medal=['🥇','🥈','🥉'];
+  rankRows.forEach((r,i)=>{
+    const mine=r.uid===uid;
+    box.appendChild(row((medal[i]||(i+1)+'위')+' '+(mine?'⭐ ':'')+r.name+(mine?' (나)':''),'경험치 '+r.xp.toLocaleString()+' XP','Lv. '+r.level));
+  });
 }
 function renderHistory(){
   const box=$('sflHist');box.textContent='';
