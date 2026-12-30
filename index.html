@@ -37696,6 +37696,7 @@ function skinOnline(){
 window.SFA_CORE={
   state:()=>({data,uid,user:shopUser,ready:cloudReady}),
   owned:id=>!!(data&&shopOwned(id)),
+  topUp(){devTopUp();},
   toast,pose,
   holdCloud(){clearTimeout(cloudTimer);},
   releaseCloud(){cloudSchedule();},
@@ -43062,8 +43063,9 @@ async function connected(){
 }
 async function summon(n){
   if(busy||!CFG.cost[n])return;                   // 연속 클릭·중복 요청 차단
-  busy=true;refresh();
+  busy=true;
   try{
+    refresh();
     const s=core.state();
     if(!s.user||s.uid==='guest'||!hasDb())return core.toast('로그인한 상태에서만 소환할 수 있어요.',true);
     if(!s.ready)return core.toast('클라우드 연결 중이에요. 잠시 후 다시 눌러 주세요.',true);
@@ -43117,7 +43119,7 @@ function watch(uid){
 
 /* ---------- 화면 ---------- */
 function status(t){$('gsStatus').textContent=t;}
-function refresh(){devTopUp();
+function refresh(){core.topUp();
   const s=core.state();if(!s.data)return;
   const gems=int(s.data.gems);
   $('gsGem').textContent=gems.toLocaleString();
