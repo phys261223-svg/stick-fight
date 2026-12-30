@@ -14671,7 +14671,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
           let steps = 0;
           const online = typeof NET !== 'undefined' && NET.active;
           this._lowFx = online;   // 온라인은 항상 그림자 효과를 줄여 끊김 방지
-          if (false) { this._frameCost = (this._frameCost || 16.7)*.92 + Math.max(0,delta)*.08; if(this._frameCost>18.8 || (this._workCost||0)>10) { this._lowFx=true; this._fxGoodFrames=0; } else if(this._frameCost<17.3 && (this._workCost||0)<8) { this._fxGoodFrames=(this._fxGoodFrames||0)+1; if(this._fxGoodFrames>=150)this._lowFx=false; } else this._fxGoodFrames=0; } else { this._lowFx=false; this._frameCost=16.7; this._fxGoodFrames=0; }
+          if (false) { this._frameCost = (this._frameCost || 16.7)*.92 + Math.max(0,delta)*.08; if(this._frameCost>18.8 || (this._workCost||0)>10) { this._lowFx=true; this._fxGoodFrames=0; } else if(this._frameCost<17.3 && (this._workCost||0)<8) { this._fxGoodFrames=(this._fxGoodFrames||0)+1; if(this._fxGoodFrames>=150)this._lowFx=false; } else this._fxGoodFrames=0; } else { this._lowFx=online; this._frameCost=16.7; this._fxGoodFrames=0; }
           const workStart=performance.now();
           const limit = online ? 3 : 6;
           while (this.accumulator >= this.stepMs && steps++ < limit) {
@@ -16004,11 +16004,13 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
       this._relayOutRef = this.roomRef.child(mySlot);
 
       const inRef = this.roomRef.child(peerSlot);
-      const onRelay = inRef.on('value', (snap) => {
-        const msg = snap.val();
-        if (msg && this.active && !this._leaving && this.transport === 'RELAY') this.handleNetMessage(msg);
-      });
-      const cleanup = () => { inRef.off('value', onRelay); if (this._relayCleanup === cleanup) { this._relayCleanup = null; this._relayOutRef = null; } };
+      const onRelay = (snap) => {
+      const msg = snap.val();
+      if (msg && this.active && !this._leaving && this.transport === 'RELAY') this.handleNetMessage(msg);
+    };
+    inRef.on('child_added', onRelay);
+    inRef.on('child_changed', onRelay);
+    const cleanup = () => { inRef.off('child_added', onRelay); inRef.off('child_changed', onRelay); if (this._relayCleanup === cleanup) { this._relayCleanup = null; this._relayOutRef = null; } };
       this._relayCleanup = cleanup;
       this.unsubCallbacks.push(cleanup);
     },
@@ -16036,7 +16038,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
         } catch (e) {}
       }
       if (this.transport === 'RELAY' && this._relayOutRef) {
-        this._relayOutRef.set(obj);
+        this._relayOutRef.child(String(obj.t)).set(obj);
       }
     },
 
@@ -16638,6 +16640,7 @@ ctx.textAlign='center';ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.fillSty
 
       const INVOLUNTARY = ['HITSTUN', 'KNOCKDOWN', 'KO', 'VICTORY'];
       const syncOne = (f, s, side) => {
+      if (s && ['HITSTUN','KNOCKDOWN','KO','VICTORY'].includes(s.st)) f._ultKeep = null;
         if (!s) return;
         // 참가자가 직접 조작하는 캐릭터(2P)는 로컬 예측을 우선한다.
         const own = this.role === 'GUEST' && f === GAME.p2;
